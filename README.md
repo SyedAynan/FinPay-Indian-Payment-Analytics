@@ -15,7 +15,7 @@
 
 <img src="docs/assets/animated-presentation.gif" alt="FinPay animated presentation — one UPI tap, live everywhere (looping)" width="860" />
 
-*▶ Looping 3D presentation — open [`Animated Presentation.html`](Animated%20Presentation.html) for the full clickable walkthrough (it auto-plays in a loop too).*
+*▶ 27 s looping banner (FinPay title card → 8 scenes at 3 s each → outro) rendered from the 3D presentation — open [`Animated Presentation.html`](Animated%20Presentation.html) for the full clickable walkthrough (it auto-plays in a loop too).*
 
 *One ₹2,500 UPI tap → FastAPI → SQL Server 2022 → DBeaver (5 s) → Power BI (10 s).*
 
