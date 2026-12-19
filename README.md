@@ -2,7 +2,7 @@
 
 # FinPay — Indian Digital Payment Monitoring & Analytics
 
-**An end-to-end DBMS + Business Intelligence project modelling India's digital payment ecosystem — UPI, Cards, Net Banking & Wallets in ₹ INR.**
+**End-to-end DBMS + BI demo of India's digital payments — UPI, cards, net banking & wallets in ₹ INR.**
 
 ![SQL Server 2022](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -11,13 +11,11 @@
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-32%20tests-brightgreen?logo=pytest&logoColor=white)
 
-**SQL Server 2022 · DBeaver · Python FastAPI · Microsoft Power BI Desktop · pytest**
-
 <img src="docs/assets/animated-presentation.gif" alt="FinPay animated presentation — one UPI tap, live everywhere (looping)" width="860" />
 
-*▶ 45 s looping banner (FinPay title card → 8 scenes at 5 s each → outro) rendered from the 3D presentation — open [`Animated Presentation.html`](Animated%20Presentation.html) for the full clickable walkthrough (it auto-plays in a loop too).*
+*45 s looping 3D walkthrough · [open the interactive presentation](Animated%20Presentation.html)*
 
-*One ₹2,500 UPI tap → FastAPI → SQL Server 2022 → DBeaver (5 s) → Power BI (10 s).*
+[Overview](#1-overview) · [Architecture](#3-architecture) · [Quick Start](#8-quick-start) · [Demo Walkthrough](#9-classroom-demo--viva-walkthrough) · [API](#11-api-reference) · [Power BI](#12-power-bi-dashboard) · [Tests](#15-tests)
 
 </div>
 
@@ -25,29 +23,29 @@
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [At a Glance](#at-a-glance)
-- [Architecture](#architecture)
-- [Screenshots](#screenshots)
-- [Tech Stack](#tech-stack)
-- [Repository Layout](#repository-layout)
-- [First-Time Setup](#first-time-setup)
-- [Quick Start](#quick-start)
-- [Classroom Demo / Viva Walkthrough](#classroom-demo--viva-walkthrough)
-- [Database Design](#database-design)
-- [API Reference](#api-reference)
-- [Power BI Dashboard](#power-bi-dashboard)
-- [Payment Simulator](#payment-simulator)
-- [Automation Scripts](#automation-scripts)
-- [Tests](#tests)
-- [Diagrams, Videos & Report](#diagrams-videos--report)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [Notes](#notes)
+1. [Overview](#1-overview)
+2. [At a Glance](#2-at-a-glance)
+3. [Architecture](#3-architecture)
+4. [Screenshots](#4-screenshots)
+5. [Tech Stack](#5-tech-stack)
+6. [Repository Layout](#6-repository-layout)
+7. [First-Time Setup](#7-first-time-setup)
+8. [Quick Start](#8-quick-start)
+9. [Classroom Demo / Viva Walkthrough](#9-classroom-demo--viva-walkthrough)
+10. [Database Design](#10-database-design)
+11. [API Reference](#11-api-reference)
+12. [Power BI Dashboard](#12-power-bi-dashboard)
+13. [Payment Simulator](#13-payment-simulator)
+14. [Automation Scripts](#14-automation-scripts)
+15. [Tests](#15-tests)
+16. [Diagrams, Videos & Report](#16-diagrams-videos--report)
+17. [Troubleshooting](#17-troubleshooting)
+18. [FAQ](#18-faq)
+19. [Notes](#19-notes)
 
 ---
 
-## Overview
+## 1. Overview
 
 **FinPay** is a classroom-ready, live-demo system that simulates an Indian digital payment and watches it flow through every layer of the stack:
 
@@ -57,12 +55,13 @@
 4. **DBeaver** shows the new transaction instantly via the auto-refreshing **Live Monitor** script (5 s).
 5. **Power BI Desktop** refreshes automatically every **10 seconds** (`PT10S` automatic page refresh) over **DirectQuery**, updating KPIs, charts, risk analysis and the database-ops monitor.
 
-> **Note:** All transactions are simulated for DBMS & BI demonstration. Existing `dbo.*` USD tables in `FinTechOpsDB` are preserved untouched; every Indian payment object lives in the `india` schema.
+> [!NOTE]
+> All transactions are simulated for DBMS & BI demonstration. Existing `dbo.*` USD tables in `FinTechOpsDB` are preserved untouched; every Indian payment object lives in the `india` schema.
 
-### Why it stands out
+### 1.1 Why It Stands Out
 
-| | |
-|---|---|
+| Strength | What it delivers |
+| :--- | :--- |
 | **Real database engineering** | Normalized star-ish `india` schema, PK/FK/CHECK/UNIQUE constraints, persisted computed column (`net_settlement_inr`), covering indexes, stored procedures with transactions, error handling and audit logging |
 | **Live, not static** | DirectQuery Power BI with `PT10S` automatic page refresh — every demo click shows up in the dashboard ~10 s later |
 | **Full audit trail** | Every INSERT/UPDATE from the procedures lands in `dbo.sql_ops_log` (`channel = 'finpay_india'`), surfaced in DBeaver and Power BI's Database Ops page |
@@ -71,10 +70,10 @@
 
 ---
 
-## At a Glance
+## 2. At a Glance
 
-| | |
-|---|---|
+| Aspect | Detail |
+| :--- | :--- |
 | **Domain** | Indian digital payments — UPI, Credit/Debit Cards, Net Banking, Wallets (₹ INR) |
 | **Gateways** | Razorpay, Cashfree, PayU, PhonePe PG |
 | **Merchants / States** | Reliance Retail, Flipkart, Swiggy, Tata Digital, Apollo Pharmacy · 8 Indian states |
@@ -83,11 +82,11 @@
 | **Frontend** | No-build single-file Payment Simulator (`frontend/payment-simulator/index.html`) |
 | **Dashboard** | Power BI PBIP · 5 pages · DirectQuery · 10 s auto-refresh · 91 DAX measures |
 | **Demo reference** | `IN-DEMO-001` — Rahul Sharma · ₹2,500 · UPI · Reliance Retail · Razorpay · Karnataka |
-| **Tests** | 32 pytest tests (auto-skip DB/live-API tests when those aren't running) |
+| **Tests** | 32 pytest tests (DB / live-API tests auto-skip when those services are not running) |
 
 ---
 
-## Architecture
+## 3. Architecture
 
 ```mermaid
 flowchart LR
@@ -101,43 +100,43 @@ flowchart LR
 
 Two interactive, explorable **Archify** diagrams ship with the project — open the HTML files in any browser (dark/light themes, zoom, path tracing, export):
 
-| Diagram | Preview file | What it shows |
-|---|---|---|
+| Diagram | Interactive file | What it shows |
+| :--- | :--- | :--- |
 | **System Architecture** | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) | Components, the Docker/DB boundary, DBeaver & Power BI read paths |
 | **Payment Journey (sequence)** | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) | Message-by-message trace from Rahul's tap to the 5 s / 10 s dashboards |
 
 ---
 
-## Screenshots
+## 4. Screenshots
 
-| Payment Simulator — live KPIs & payments | Power BI Dashboard — Overview (live) |
-|---|---|
-| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="460" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="460" /> |
+| Payment Simulator — live KPIs & payments | Power BI Dashboard — live Overview page |
+| :---: | :---: |
+| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="450" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="450" /> |
 
-| Architecture (Archify) | Payment journey sequence (Archify) |
-|---|---|
-| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="460" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="460" /> |
+| Architecture — Archify diagram | Payment Journey — Archify sequence diagram |
+| :---: | :---: |
+| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" /> |
 
-*Dashboard screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`); see the [Power BI Dashboard](#power-bi-dashboard) section for all 5 pages. The two Archify PNGs are static previews — open the HTML files in [`Archify diagrams`](#architecture) for the interactive versions. The live looping banner above is rendered from `Animated Presentation.html`.*
+*Dashboard screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`); see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages. The two Archify PNGs are static previews — open the HTML files in [§3 Architecture](#3-architecture) for the interactive versions.*
 
 ---
 
-## Tech Stack
+## 5. Tech Stack
 
 | Layer | Technology | Location |
-|---|---|---|
-| Database | Microsoft SQL Server 2022 (`FinTechOpsDB`, `india` schema) in Docker container `fintech-ops-mssql` | `database/` |
-| DB client & demo | DBeaver 26 — Live Monitor (5 s refresh), CRUD/execution-plan tab, ERD, classroom script | `database/dbeaver/`, `database/FinPay_India_Schema.erd` |
-| Backend | Python 3.14 · FastAPI · Uvicorn · Pydantic v2 · `pyodbc` | `backend/` |
-| Frontend | Single-file HTML/CSS/JS payment simulator (no build step) | `frontend/payment-simulator/index.html` |
-| BI / Analytics | Power BI Desktop (PBIP, DirectQuery, 10 s APR, 91 DAX measures) | `powerbi/` |
-| PBIP tooling | Python generator + validator for the report/semantic model | `scripts/` |
-| Tests | pytest + httpx (32 tests: static, DB, live API, PBIP invariants) | `tests/` |
-| Docs & media | Project report, Archify diagrams, HyperFrames videos/deck | `documentation/`, `.archify/`, `cinematic_demo*/`, `finpay_showcase_deck/`, `docs/assets/` |
+| :--- | :--- | :--- |
+| **Database** | Microsoft SQL Server 2022 (`FinTechOpsDB`, `india` schema) in Docker container `fintech-ops-mssql` | `database/` |
+| **DB client & demo** | DBeaver 26 — Live Monitor (5 s refresh), CRUD/execution-plan tab, ERD, classroom script | `database/dbeaver/`, `database/FinPay_India_Schema.erd` |
+| **Backend** | Python 3.14 · FastAPI · Uvicorn · Pydantic v2 · `pyodbc` | `backend/` |
+| **Frontend** | Single-file HTML/CSS/JS payment simulator (no build step) | `frontend/payment-simulator/index.html` |
+| **BI / Analytics** | Power BI Desktop (PBIP, DirectQuery, 10 s APR, 91 DAX measures) | `powerbi/` |
+| **PBIP tooling** | Python generator + validator for the report/semantic model | `scripts/` |
+| **Tests** | pytest + httpx (32 tests: static, DB, live API, PBIP invariants) | `tests/` |
+| **Docs & media** | Project report, Archify diagrams, HyperFrames videos/deck | `documentation/`, `.archify/`, `cinematic_demo*/`, `finpay_showcase_deck/`, `docs/assets/` |
 
 ---
 
-## Repository Layout
+## 6. Repository Layout
 
 ```text
 FinPay-Indian-Payment-Analytics/
@@ -188,16 +187,16 @@ FinPay-Indian-Payment-Analytics/
 
 ---
 
-## First-Time Setup
+## 7. First-Time Setup
 
-### Prerequisites
+### 7.1 Prerequisites
 
 - **Windows** with PowerShell, **Docker Desktop**, and **DBeaver** installed.
 - **Docker container `fintech-ops-mssql`** running SQL Server 2022 (`localhost,1433`) with the pre-existing database **`FinTechOpsDB`** and its `dbo.*` USD tables.
 - **Microsoft ODBC Driver 17 or 18 for SQL Server** installed.
 - **Python 3.11+** and **Power BI Desktop** (for the dashboard).
 
-### 1. Environment
+### 7.2 Environment
 
 ```powershell
 python -m venv .venv
@@ -206,7 +205,7 @@ Copy-Item .env.example .env      # then edit MSSQL_SA_PASSWORD / SQL_* values
 ```
 
 | Variable | Purpose | Default (`.env.example`) |
-|---|---|---|
+| :--- | :--- | :--- |
 | `MSSQL_SA_PASSWORD` | SQL Server password (**required**, no fallback) | `change-me` |
 | `SQL_HOST` | SQL Server host:port | `127.0.0.1,1433` |
 | `SQL_DATABASE` | Database name | `FinTechOpsDB` |
@@ -214,7 +213,7 @@ Copy-Item .env.example .env      # then edit MSSQL_SA_PASSWORD / SQL_* values
 | `SQL_TRUST_CERT` | `TrustServerCertificate` | `yes` |
 | `API_HOST` / `API_PORT` | Uvicorn bind | `0.0.0.0` / `8600` |
 
-### 2. Database bootstrap (idempotent)
+### 7.3 Database Bootstrap (Idempotent)
 
 Make sure `fintech-ops-mssql` is healthy, then apply the schema, seed, views and procedures in order:
 
@@ -224,7 +223,7 @@ Make sure `fintech-ops-mssql` is healthy, then apply the schema, seed, views and
 .venv\Scripts\python.exe scripts\init_database.py --all      # also 06, 07, 08 demo/monitor scripts
 ```
 
-### 3. DBeaver workspace
+### 7.4 DBeaver Workspace
 
 The three demo tabs live in `database/dbeaver/` and the ERD in `database/FinPay_India_Schema.erd`. Deploy them (and restore the FinPay cockpit layout) for the current Windows user:
 
@@ -234,7 +233,7 @@ powershell -ExecutionPolicy Bypass -File .\restore_dbeaver_layout.ps1
 
 ---
 
-## Quick Start
+## 8. Quick Start
 
 ```powershell
 # Lightweight: check SQL Server health and start FastAPI on :8600
@@ -245,13 +244,13 @@ powershell -ExecutionPolicy Bypass -File .\start_finpay.ps1
 ```
 
 | Component | URL / Path |
-|---|---|
-| Payment Simulator UI | `http://127.0.0.1:8600/` |
-| REST API base | `http://127.0.0.1:8600/api/` |
-| API health check | `http://127.0.0.1:8600/api/health` |
-| Swagger / OpenAPI docs | `http://127.0.0.1:8600/docs` |
-| Power BI report | `powerbi/FinPay_Dashboard.pbip` (DirectQuery · 10 s auto-refresh) |
-| SQL Server | `localhost,1433` · `FinTechOpsDB` · schema `india` |
+| :--- | :--- |
+| **Payment Simulator UI** | `http://127.0.0.1:8600/` |
+| **REST API base** | `http://127.0.0.1:8600/api/` |
+| **API health check** | `http://127.0.0.1:8600/api/health` |
+| **Swagger / OpenAPI docs** | `http://127.0.0.1:8600/docs` |
+| **Power BI report** | `powerbi/FinPay_Dashboard.pbip` (DirectQuery · 10 s auto-refresh) |
+| **SQL Server** | `localhost,1433` · `FinTechOpsDB` · schema `india` |
 
 Manual backend start:
 
@@ -259,10 +258,10 @@ Manual backend start:
 .venv\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8600
 ```
 
-### Command cheat-sheet
+### 8.1 Command Cheat-Sheet
 
-| I want to… | Command |
-|---|---|
+| Task | Command |
+| :--- | :--- |
 | Start the backend only | `.venv\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8600` |
 | Launch the full classroom demo | `.\open_all.cmd` |
 | Apply / re-apply database scripts | `.venv\Scripts\python.exe scripts\init_database.py` |
@@ -274,7 +273,7 @@ Manual backend start:
 
 ---
 
-## Classroom Demo / Viva Walkthrough
+## 9. Classroom Demo / Viva Walkthrough
 
 The full 8-step script lives in [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md):
 
@@ -287,13 +286,14 @@ The full 8-step script lives in [`documentation/FinPay_Project_Report.md`](docum
 7. Run `02_FinPay_CRUD_and_Execution_Plans.sql` to demonstrate SELECT, INSERT, UPDATE, DELETE, JOIN + GROUP BY + HAVING, subquery and CTE; highlight a query and press **Ctrl+Shift+E** for the execution plan (`SET STATISTICS IO ON`).
 8. Open **Power BI → Database Ops** and section 6 of the Live Monitor to show the `finpay_india` audit trail, then discuss the Import vs DirectQuery trade-offs in the report.
 
-> **Tip:** If `IN-DEMO-001` already exists, the API returns `409` and the Simulator shows a hint — run the classroom script (it deletes and re-creates the ref) or use another payment reference.
+> [!TIP]
+> If `IN-DEMO-001` already exists, the API returns `409` and the Simulator shows a hint — run the classroom script (it deletes and re-creates the ref) or use another payment reference.
 
 ---
 
-## Database Design
+## 10. Database Design
 
-**Schema `india`** (all monetary values in INR ₹; all writes logged to `dbo.sql_ops_log` with `channel = 'finpay_india'`).
+**Schema `india`** — all monetary values in INR ₹; all writes logged to `dbo.sql_ops_log` with `channel = 'finpay_india'`.
 
 ```mermaid
 erDiagram
@@ -325,10 +325,10 @@ erDiagram
 
 *`india.dim_date` links to payments in the reporting layer via `vw_payment_details.payment_date = dim_date.full_date`; `dbo.sql_ops_log` is shared audit infrastructure filtered by `channel = 'finpay_india'`.*
 
-### Tables (`database/02_create_tables.sql`)
+### 10.1 Tables (`database/02_create_tables.sql`)
 
-| Table | Rows (seed) | Purpose |
-|---|---|---|
+| Table | Seed rows | Purpose |
+| :--- | :---: | :--- |
 | `india.dim_merchants` | 5 | Reliance Retail, Flipkart, Swiggy, Tata Digital, Apollo Pharmacy |
 | `india.dim_gateways` | 4 | Razorpay, Cashfree, PayU, PhonePe PG (with `fee_pct`) |
 | `india.dim_payment_methods` | 5 | UPI, Credit Card, Debit Card, Net Banking, Digital Wallets |
@@ -338,10 +338,10 @@ erDiagram
 
 Indexes: `IX_india_payments_created_at` (covering, DESC), `IX_india_payments_status` (covering). `status` is constrained to `PENDING | SUCCESS | FAILED | SETTLED`.
 
-### Views (`database/04_create_views.sql`, latest in `09_…`)
+### 10.2 Views (`database/04_create_views.sql`, latest in `09_…`)
 
 | View | Used by |
-|---|---|
+| :--- | :--- |
 | `india.vw_payment_details` | API payment listing, Power BI main fact (`risk_band`, `payment_date`, `days_ago`) |
 | `india.vw_payment_kpis` | Health API + simulator KPI cards |
 | `india.vw_period_options` | Power BI 7D / 30D / 90D period slicer |
@@ -349,14 +349,14 @@ Indexes: `IX_india_payments_created_at` (covering, DESC), `IX_india_payments_sta
 | `india.vw_region_analytics` | State/zone analytics |
 | `india.vw_db_ops_monitor` | Power BI **Database Ops** page (INSERT/UPDATE/DELETE counters, latest op) |
 
-### Stored Procedures (`database/05_create_procedures.sql` + `09_…`)
+### 10.3 Stored Procedures (`database/05_create_procedures.sql` + `09_…`)
 
 - **`india.usp_create_payment`** — validates inputs, sets `PENDING`, computes fee, inserts into `india.payments`, writes an `INSERT` row to `dbo.sql_ops_log`, returns the new row through `vw_payment_details`. Duplicate refs raise an error mapped to **HTTP 409**.
 - **`india.usp_update_payment_status`** — transitions status, clears/sets `failure_reason` (default `Gateway Declined` for `FAILED`), manages `is_blocked` and `risk_score`, logs an `UPDATE` row, returns the updated row.
 
 The ERD is in [`database/FinPay_India_Schema.erd`](database/FinPay_India_Schema.erd) (DBeaver diagram, aligned with the live schema).
 
-### Sample query — Live Monitor KPI section
+### 10.4 Sample Query — Live Monitor KPI Section
 
 ```sql
 SELECT total_transactions, total_volume_inr, approval_rate_pct,
@@ -366,12 +366,12 @@ FROM india.vw_payment_kpis;
 
 ---
 
-## API Reference
+## 11. API Reference
 
-Base URL: `http://127.0.0.1:8600` · Interactive docs: `http://127.0.0.1:8600/docs`
+**Base URL:** `http://127.0.0.1:8600` · **Interactive docs:** `http://127.0.0.1:8600/docs`
 
 | Method | Endpoint | Description |
-|---|---|---|
+| :---: | :--- | :--- |
 | `GET` | `/` | Serves the Payment Simulator HTML |
 | `GET` | `/api/health` | DB connectivity + database name/schema + KPI row + ops monitor row |
 | `POST` | `/api/payments` | Create a payment via `usp_create_payment` (optionally auto-confirm to another status). Returns the payment row. `409` on duplicate `payment_ref` |
@@ -381,7 +381,7 @@ Base URL: `http://127.0.0.1:8600` · Interactive docs: `http://127.0.0.1:8600/do
 | `GET` | `/api/ops` | Latest `dbo.sql_ops_log` rows where `channel = 'finpay_india'` (`limit` 1–200) |
 
 <details>
-<summary><b>POST /api/payments</b> — request body, field rules &amp; example (click to expand)</summary>
+<summary><b>POST /api/payments</b> — request body, field rules &amp; example</summary>
 
 ```json
 {
@@ -415,7 +415,7 @@ curl -s -X POST http://127.0.0.1:8600/api/payments `
 </details>
 
 <details>
-<summary><b>PATCH /api/payments/{payment_ref}/status</b> — request body &amp; examples (click to expand)</summary>
+<summary><b>PATCH /api/payments/{payment_ref}/status</b> — request body &amp; examples</summary>
 
 ```json
 { "status": "SUCCESS", "risk_score": 15 }
@@ -431,36 +431,45 @@ curl -s -X PATCH http://127.0.0.1:8600/api/payments/IN-DEMO-001/status `
 
 ---
 
-## Power BI Dashboard
+## 12. Power BI Dashboard
 
 Open **`powerbi/FinPay_Dashboard.pbip`** in Power BI Desktop.
+
+<div align="center">
 
 <img src="docs/assets/powerbi-dashboard.gif" alt="FinPay Power BI dashboard cycling through all 5 pages: Overview, Transactions Analytics, Merchant & Regional Analytics, Payment Risk & Failure Analysis, Database Ops" width="860" />
 
 *Live capture from Power BI Desktop — all 5 pages cycling (Overview → Transactions → Merchants → Risk → Database Ops), connected with DirectQuery to `FinTechOpsDB`.*
 
+</div>
+
+### 12.1 Report Pages
+
 | Page | Focus |
-|---|---|
+| :--- | :--- |
 | **Overview** | Headline KPIs (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed), period slicer (7D/30D/90D), method mix, state map, insights |
 | **Transactions Analytics** | Volume/txn trends, status mix, average ticket, processing fees, net settlement, growth deltas |
 | **Merchant & Regional Analytics** | Merchant leaderboard, state/zone performance, share analysis |
 | **Payment Risk & Failure Analysis** | Risk bands, risky rate, blocked transactions, failure reasons, approval/failure rate deltas |
 | **Database Ops** | Live `finpay_india` SQL audit log, INSERT/UPDATE/DELETE counters, latest op, last refreshed |
 
-### Dashboard gallery (live screenshots)
+### 12.2 Dashboard Gallery (Live Screenshots)
 
 | Page | Preview (click for full-size 1782×927 PNG) |
-|---|---|
+| :--- | :---: |
 | **Overview** | [<img src="docs/assets/powerbi-overview.png" alt="Power BI Overview page" width="400" />](docs/assets/powerbi-overview.png) |
 | **Transactions Analytics** | [<img src="docs/assets/powerbi-transactions.png" alt="Power BI Transactions Analytics page" width="400" />](docs/assets/powerbi-transactions.png) |
 | **Merchant & Regional Analytics** | [<img src="docs/assets/powerbi-merchants.png" alt="Power BI Merchant & Regional Analytics page" width="400" />](docs/assets/powerbi-merchants.png) |
 | **Payment Risk & Failure Analysis** | [<img src="docs/assets/powerbi-risk.png" alt="Power BI Payment Risk & Failure Analysis page" width="400" />](docs/assets/powerbi-risk.png) |
 | **Database Ops** | [<img src="docs/assets/powerbi-dbops.png" alt="Power BI Database Ops page" width="400" />](docs/assets/powerbi-dbops.png) |
 
+### 12.3 Model & Maintenance
+
 - **Storage mode:** DirectQuery on `india` views + `dbo.sql_ops_log` (no import; always live).
 - **Refresh:** every page has automatic page refresh **`PT10S` (10 seconds)**.
 - **Measures:** 91 DAX measures in `_Measures` (period-aware totals, approval/failure/risky rates, MoM growth, conditional colours, donut centre labels, formatted ₹ Lakh/Crore display).
-- **Regenerate / validate** after editing the generator:
+
+Regenerate / validate after editing the generator:
 
 ```powershell
 .venv\Scripts\python.exe scripts\build_finpay_pbip.py     # rebuild report + model + SVG assets
@@ -468,7 +477,7 @@ Open **`powerbi/FinPay_Dashboard.pbip`** in Power BI Desktop.
 ```
 
 <details>
-<summary><b>Sample DAX measures</b> (click to expand)</summary>
+<summary><b>Sample DAX measures</b></summary>
 
 ```dax
 Total Transactions =
@@ -493,24 +502,24 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 
 ---
 
-## Payment Simulator
+## 13. Payment Simulator
 
 `frontend/payment-simulator/index.html` — served by FastAPI at `/`:
 
-- Dark-navy UI with 4 KPI cards (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed).
-- Payment form: customer name/email, merchant, gateway, method, Indian state, amount (INR), optional payment reference.
-- Buttons: **1. Create Payment (PENDING)** (for showing the row in DBeaver first), **Pay & Confirm (SUCCESS)**, **Load Rahul Demo (IN-DEMO-001)**.
-- Live payment table (auto-refreshes every 3 s) with **Success** / **Fail** action buttons per row.
+- Dark-navy UI with **4 KPI cards** (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed).
+- **Payment form:** customer name/email, merchant, gateway, method, Indian state, amount (INR), optional payment reference.
+- **Buttons:** *1. Create Payment (PENDING)* (for showing the row in DBeaver first), *Pay & Confirm (SUCCESS)*, *Load Rahul Demo (IN-DEMO-001)*.
+- **Live payment table** (auto-refreshes every 3 s) with *Success* / *Fail* action buttons per row.
 - Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the status panel.
 
-<img src="docs/assets/simulator.png" alt="FinPay Payment Simulator UI" width="860" />
+*(Screenshot: see [§4 Screenshots](#4-screenshots).)*
 
 ---
 
-## Automation Scripts
+## 14. Automation Scripts
 
 | Script | Purpose |
-|---|---|
+| :--- | :--- |
 | `scripts/init_database.py` | Applies `database/01–05` + `09` in order (idempotent); `--all` adds `06–08`; `--dry-run` lists batches |
 | `scripts/build_finpay_pbip.py` | Deterministically rebuilds `powerbi/FinPay_Dashboard.*` (pages, TMDL, theme, SVG assets) |
 | `scripts/validate_finpay_pbip.py` | Validates DirectQuery model, pages, APR, theme, navigations and bindings |
@@ -524,7 +533,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 
 ---
 
-## Tests
+## 15. Tests
 
 ```powershell
 .venv\Scripts\python.exe -m pytest -q          # 32 tests when SQL Server + API are up
@@ -532,36 +541,36 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 
 Tests that need the live database are marked `requires_db`; tests that need the running FastAPI server are marked `requires_live_api`. When those dependencies are unavailable they are **skipped automatically** with a clear reason, so the static suite still runs anywhere (16 passed / 12 skipped without Docker).
 
-| Test file | Coverage |
-|---|---|
-| `tests/test_finpay_pbip.py` (9) | PBIP build/validate scripts, pages, TMDL DirectQuery safety, DAX rules, SVG asset bindings |
-| `tests/test_finpay_db_and_directquery.py` (7) | DBeaver scripts execute cleanly, immutable `dbo.*` row counts, ERD ↔ live schema alignment, view/column/predicate parity |
-| `tests/test_finpay_api.py` (6) | Simulator page, error mapping (409/404/500), live health/ops/filters, end-to-end payment lifecycle & risk guards |
-| `tests/test_finpay_challenger_regressions.py` (6) | Boundary/SQLi-literal inputs, concurrent duplicate refs, stored-proc error codes, PBIR invariants, build determinism, DAX blank handling |
-| `tests/test_init_database.py` (4) | GO-batch splitting, script ordering, `--dry-run` |
+| Test file | Tests | Coverage |
+| :--- | :---: | :--- |
+| `tests/test_finpay_pbip.py` | 9 | PBIP build/validate scripts, pages, TMDL DirectQuery safety, DAX rules, SVG asset bindings |
+| `tests/test_finpay_db_and_directquery.py` | 7 | DBeaver scripts execute cleanly, immutable `dbo.*` row counts, ERD ↔ live schema alignment, view/column/predicate parity |
+| `tests/test_finpay_api.py` | 6 | Simulator page, error mapping (409/404/500), live health/ops/filters, end-to-end payment lifecycle & risk guards |
+| `tests/test_finpay_challenger_regressions.py` | 6 | Boundary/SQLi-literal inputs, concurrent duplicate refs, stored-proc error codes, PBIR invariants, build determinism, DAX blank handling |
+| `tests/test_init_database.py` | 4 | GO-batch splitting, script ordering, `--dry-run` |
 
 ---
 
-## Diagrams, Videos & Report
+## 16. Diagrams, Videos & Report
 
-| Asset | Path |
-|---|---|
-| Project report & 8-step viva guide | [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md) |
-| Animated 3D presentation (interactive HTML, auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
-| Power BI dashboard (live captures) | `docs/assets/powerbi-{overview,transactions,merchants,risk,dbops}.png` · cycling GIF: `docs/assets/powerbi-dashboard.gif` |
-| Archify architecture diagram (interactive HTML) | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) |
-| Archify payment-journey sequence (interactive HTML) | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) |
-| Rahul classroom demo video (MP4, ~1.9 MB) | `cinematic_demo/finpay_rahul_demo.mp4` |
-| Bytemonk-style demo video (MP4, ~1.5 MB) | `cinematic_demo_bytemonk/finpay_bytemonk_demo.mp4` |
-| Showcase deck (HyperFrames HTML slideshow) | `finpay_showcase_deck/index.html` |
-| ERD (DBeaver) | `database/FinPay_India_Schema.erd` |
+| Asset | Location |
+| :--- | :--- |
+| **Project report & 8-step viva guide** | [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md) |
+| **Animated 3D presentation** (interactive HTML, auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
+| **Power BI dashboard** (live captures) | `docs/assets/powerbi-{overview,transactions,merchants,risk,dbops}.png` · cycling GIF: `docs/assets/powerbi-dashboard.gif` |
+| **Archify architecture diagram** (interactive HTML) | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) |
+| **Archify payment-journey sequence** (interactive HTML) | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) |
+| **Rahul classroom demo video** (MP4, ~1.9 MB) | `cinematic_demo/finpay_rahul_demo.mp4` |
+| **Bytemonk-style demo video** (MP4, ~1.5 MB) | `cinematic_demo_bytemonk/finpay_bytemonk_demo.mp4` |
+| **Showcase deck** (HyperFrames HTML slideshow) | `finpay_showcase_deck/index.html` |
+| **ERD** (DBeaver) | `database/FinPay_India_Schema.erd` |
 
 ---
 
-## Troubleshooting
+## 17. Troubleshooting
 
 | Symptom | Fix |
-|---|---|
+| :--- | :--- |
 | `fintech-ops-mssql is not healthy` | Start Docker Desktop, then `docker start fintech-ops-mssql`; confirm `docker inspect -f "{{.State.Health.Status}}" fintech-ops-mssql` → `healthy` |
 | `MSSQL_SA_PASSWORD is not set` | Copy `.env.example` → `.env` and set the password |
 | `No SQL Server ODBC driver installed` | Install *Microsoft ODBC Driver 18 (or 17) for SQL Server* |
@@ -573,41 +582,46 @@ Tests that need the live database are marked `requires_db`; tests that need the 
 
 ---
 
-## FAQ
+## 18. FAQ
 
 <details>
 <summary><b>Why DirectQuery + 10-second auto-refresh instead of Import mode?</b></summary>
 
 Import mode is faster for large historical datasets but is static until refreshed. This project is about **live monitoring**: a payment created in the simulator must appear in the dashboard while the audience watches. DirectQuery queries SQL Server on every refresh, and `PT10S` automatic page refresh re-runs those queries every 10 seconds. The covering indexes on `india.payments` keep those live queries fast. Full comparison table is in [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md).
+
 </details>
 
 <details>
 <summary><b>Why keep the existing dbo.* tables and share dbo.sql_ops_log?</b></summary>
 
 The pre-existing `dbo.*` USD tables belong to another workload and must stay untouched (integrity tests assert exact row counts). FinPay only adds the `india` schema and reuses the shared `dbo.sql_ops_log` audit table tagged with `channel = 'finpay_india'`, so DB operations from both schemas can be monitored side by side.
+
 </details>
 
 <details>
 <summary><b>How does the payment status lifecycle work?</b></summary>
 
 `PENDING → SUCCESS → SETTLED` is the happy path. `PENDING → FAILED` requires (or defaults to) a `failure_reason`. Blocked payments (`is_blocked = 1`) cannot be auto-confirmed or transitioned to `SUCCESS`/`SETTLED` unless explicitly unblocked, and `FAILED → SETTLED` directly is rejected (HTTP 409). Each transition is logged to `dbo.sql_ops_log`.
+
 </details>
 
 <details>
 <summary><b>Can I run the tests without SQL Server or Docker?</b></summary>
 
 Yes — `requires_db` / `requires_live_api` tests auto-skip with a reason; static PBIP tests and unit tests still pass (16 passed / 12 skipped). To run all 32, start `fintech-ops-mssql` and the FastAPI backend on `:8600`.
+
 </details>
 
 <details>
 <summary><b>How do I reset the classroom demo payment?</b></summary>
 
 Run `database/dbeaver/03_FinPay_Classroom_Demo_Rahul.sql` — it deletes any existing `IN-DEMO-001` row and recreates it through `usp_create_payment`, or simply use a different Payment Reference in the simulator.
+
 </details>
 
 ---
 
-## Notes
+## 19. Notes
 
 - **All data is simulated** for a DBMS & Business Intelligence academic project; no real payment network, customer or merchant data is used.
 - Monetary values are in **Indian Rupees (₹)**; formatting uses Indian digit grouping (`₹2,05,988`) and Lakh/Crore abbreviations in Power BI.
