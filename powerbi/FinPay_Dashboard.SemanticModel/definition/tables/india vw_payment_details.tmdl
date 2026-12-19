@@ -1,0 +1,113 @@
+table 'india vw_payment_details'
+
+	column payment_id
+		dataType: int64
+		sourceColumn: payment_id
+
+	column payment_ref
+		dataType: string
+		sourceColumn: payment_ref
+
+	column customer_name
+		dataType: string
+		sourceColumn: customer_name
+
+	column customer_email
+		dataType: string
+		sourceColumn: customer_email
+
+	column merchant_code
+		dataType: string
+		sourceColumn: merchant_code
+
+	column merchant_name
+		dataType: string
+		sourceColumn: merchant_name
+
+	column business_type
+		dataType: string
+		sourceColumn: business_type
+
+	column gateway_name
+		dataType: string
+		sourceColumn: gateway_name
+
+	column provider_type
+		dataType: string
+		sourceColumn: provider_type
+
+	column payment_method
+		dataType: string
+		sourceColumn: payment_method
+
+	column region_state
+		dataType: string
+		dataCategory: StateOrProvince
+		sourceColumn: region_state
+
+	column region_state_india
+		dataType: string
+		dataCategory: StateOrProvince
+		sourceColumn: region_state_india
+
+	column zone_name
+		dataType: string
+		sourceColumn: zone_name
+
+	column amount_inr
+		dataType: double
+		sourceColumn: amount_inr
+
+	column fee_inr
+		dataType: double
+		sourceColumn: fee_inr
+
+	column net_settlement_inr
+		dataType: double
+		sourceColumn: net_settlement_inr
+
+	column status
+		dataType: string
+		sourceColumn: status
+
+	column risk_score
+		dataType: int64
+		sourceColumn: risk_score
+
+	column failure_reason
+		dataType: string
+		sourceColumn: failure_reason
+
+	column is_blocked
+		dataType: boolean
+		sourceColumn: is_blocked
+
+	column risk_band
+		dataType: string
+		sourceColumn: risk_band
+
+	column payment_date
+		dataType: dateTime
+		sourceColumn: payment_date
+
+	column days_ago
+		dataType: int64
+		sourceColumn: days_ago
+
+	column created_at
+		dataType: dateTime
+		sourceColumn: created_at
+
+	column updated_at
+		dataType: dateTime
+		sourceColumn: updated_at
+
+	partition 'india vw_payment_details' = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="india",Item="vw_payment_details"]}[Data],
+			    withIndia = Table.AddColumn(tbl, "region_state_india", each [region_state] & ", India", type text)
+			in
+			    withIndia

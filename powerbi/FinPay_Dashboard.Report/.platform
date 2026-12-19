@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "FinPay_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "88fd73ad-8429-59ec-8bc9-030e8b979022"
+  }
+}

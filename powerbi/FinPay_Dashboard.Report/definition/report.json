@@ -1,0 +1,340 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/2.0.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY24SU06",
+      "reportVersionAtImport": "5.55",
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "FinPayEnterpriseLightTheme.json",
+      "reportVersionAtImport": "5.55",
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY24SU06",
+          "path": "BaseThemes/CY24SU06.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "FinPayEnterpriseLightTheme.json",
+          "path": "FinPayEnterpriseLightTheme.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "digital_india_badge.svg",
+          "path": "digital_india_badge.svg",
+          "type": "Image"
+        },
+        {
+          "name": "finpay_logo.svg",
+          "path": "finpay_logo.svg",
+          "type": "Image"
+        },
+        {
+          "name": "flt_check.svg",
+          "path": "flt_check.svg",
+          "type": "Image"
+        },
+        {
+          "name": "flt_gateway.svg",
+          "path": "flt_gateway.svg",
+          "type": "Image"
+        },
+        {
+          "name": "flt_merchant.svg",
+          "path": "flt_merchant.svg",
+          "type": "Image"
+        },
+        {
+          "name": "flt_method.svg",
+          "path": "flt_method.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ftr_growth.svg",
+          "path": "ftr_growth.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ftr_settlement.svg",
+          "path": "ftr_settlement.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ftr_shield.svg",
+          "path": "ftr_shield.svg",
+          "type": "Image"
+        },
+        {
+          "name": "header_skyline_bg.svg",
+          "path": "header_skyline_bg.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_calendar.svg",
+          "path": "icon_calendar.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_status_connected.svg",
+          "path": "icon_status_connected.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_pin_red.svg",
+          "path": "ins_pin_red.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_shield_green.svg",
+          "path": "ins_shield_green.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_trend_green.svg",
+          "path": "ins_trend_green.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_trophy_purple.svg",
+          "path": "ins_trophy_purple.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_upi_blue.svg",
+          "path": "ins_upi_blue.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ins_warn_amber.svg",
+          "path": "ins_warn_amber.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_approval.svg",
+          "path": "kpi_approval.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_cart.svg",
+          "path": "kpi_cart.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_failed.svg",
+          "path": "kpi_failed.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_failed_tri.svg",
+          "path": "kpi_failed_tri.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_fraud_lock.svg",
+          "path": "kpi_fraud_lock.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_handshake.svg",
+          "path": "kpi_handshake.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_merchant.svg",
+          "path": "kpi_merchant.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_pending_clock.svg",
+          "path": "kpi_pending_clock.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_region.svg",
+          "path": "kpi_region.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_risk_shield.svg",
+          "path": "kpi_risk_shield.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_sql_delete.svg",
+          "path": "kpi_sql_delete.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_sql_insert.svg",
+          "path": "kpi_sql_insert.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_sql_op.svg",
+          "path": "kpi_sql_op.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_sql_ref.svg",
+          "path": "kpi_sql_ref.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_sql_update.svg",
+          "path": "kpi_sql_update.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_txns.svg",
+          "path": "kpi_txns.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_txns_swap.svg",
+          "path": "kpi_txns_swap.svg",
+          "type": "Image"
+        },
+        {
+          "name": "kpi_volume_inr.svg",
+          "path": "kpi_volume_inr.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_dbops.svg",
+          "path": "nav_dbops.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_dbops_active.svg",
+          "path": "nav_dbops_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_merchants.svg",
+          "path": "nav_merchants.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_merchants_active.svg",
+          "path": "nav_merchants_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_overview.svg",
+          "path": "nav_overview.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_overview_active.svg",
+          "path": "nav_overview_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_risk.svg",
+          "path": "nav_risk.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_risk_active.svg",
+          "path": "nav_risk_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_transactions.svg",
+          "path": "nav_transactions.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_transactions_active.svg",
+          "path": "nav_transactions_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_bolt.svg",
+          "path": "sec_bolt.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_db_table.svg",
+          "path": "sec_db_table.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_donut.svg",
+          "path": "sec_donut.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_lightbulb.svg",
+          "path": "sec_lightbulb.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_map_pin.svg",
+          "path": "sec_map_pin.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_shield_blue.svg",
+          "path": "sec_shield_blue.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_trend.svg",
+          "path": "sec_trend.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sec_trophy.svg",
+          "path": "sec_trophy.svg",
+          "type": "Image"
+        },
+        {
+          "name": "upi_phone_graphic.svg",
+          "path": "upi_phone_graphic.svg",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "visible": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "filterPaneHiddenInEditMode": true
+  }
+}

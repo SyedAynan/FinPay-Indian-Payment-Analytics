@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 204" width="192" height="204" fill="none">
+  <defs>
+    <linearGradient id="diFade" x1="96" y1="78" x2="96" y2="204" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CFE1F6" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#DCEAF9" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#EAF2FC" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="diD" x1="16" y1="14" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9933"/>
+      <stop offset="55%" stop-color="#16B978"/>
+      <stop offset="100%" stop-color="#2878F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Digital India emblem + title -->
+  <g transform="translate(8, 8)">
+    <path d="M12 10 H28 C44 10, 52 21, 52 34 C52 47, 44 58, 28 58 H12 Z" stroke="url(#diD)" stroke-width="6.5" stroke-linejoin="round" fill="none"/>
+    <circle cx="25" cy="24" r="4" fill="#FF9933"/>
+    <rect x="21.5" y="31" width="7" height="17" rx="3.5" fill="#138808"/>
+    <path d="M36 22 C43 27, 43 41, 36 46" stroke="#2878F0" stroke-width="3" stroke-linecap="round"/>
+    <text x="62" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#102C5B">Digital India</text>
+    <text x="63" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Power To Empower</text>
+  </g>
+  <!-- India Gate architectural watermark -->
+  <g fill="url(#diFade)">
+    <rect x="34" y="84" width="124" height="8" rx="2"/>
+    <rect x="44" y="92" width="104" height="10"/>
+    <rect x="54" y="76" width="84" height="8" rx="2"/>
+    <rect x="74" y="70" width="44" height="6" rx="2"/>
+    <!-- Left & Right piers -->
+    <rect x="42" y="102" width="32" height="84"/>
+    <rect x="118" y="102" width="32" height="84"/>
+    <!-- Top arch span -->
+    <path d="M74 102 H118 V142 C118 124, 108 114, 96 114 C84 114, 74 124, 74 142 Z"/>
+    <!-- Side niche accents -->
+    <rect x="52" y="122" width="12" height="24" rx="6" fill="#F3F7FD" fill-opacity="0.7"/>
+    <rect x="128" y="122" width="12" height="24" rx="6" fill="#F3F7FD" fill-opacity="0.7"/>
+    <!-- Plinth steps -->
+    <rect x="24" y="186" width="144" height="7" rx="2"/>
+    <rect x="14" y="193" width="164" height="8" rx="2"/>
+  </g>
+</svg>

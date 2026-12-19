@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinPay — Indian Digital Payment Simulator</title>
+  <style>
+    :root {
+      --bg: #071426; --card: #0d1d36; --border: #1e3558;
+      --blue: #168bff; --cyan: #16d9e8; --green: #10c98b;
+      --red: #f04462; --amber: #f5ae37; --text: #f3f6fc; --muted: #9eb3d1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 22px; background: var(--bg); color: var(--text); font-family: "Segoe UI", sans-serif; }
+    .hdr { max-width: 1180px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; }
+    .hdr h1 { margin: 0; font-size: 20px; }
+    .badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(22,217,232,.14); color: var(--cyan); border: 1px solid rgba(22,217,232,.3); }
+    .kpis { max-width: 1180px; margin: 0 auto 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin: 9px 0 4px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: #081224; color: var(--text); font-size: 13px; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    button { border: 0; border-radius: 7px; padding: 10px; font-weight: 600; cursor: pointer; color: #fff; font-size: 12px; }
+    .btn-blue { background: var(--blue); grid-column: span 2; }
+    .btn-cyan { background: #0e7490; }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { padding: 4px 7px; font-size: 11px; }
+    .btn-sm + .btn-sm { margin-left: 4px; }
+    .out { margin-top: 12px; padding: 10px; border-radius: 8px; background: #081224; border: 1px solid var(--border); font-size: 11px; white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .SUCCESS, .SETTLED { background: rgba(16,201,139,.18); color: var(--green); }
+    .PENDING { background: rgba(245,174,55,.18); color: var(--amber); }
+    .FAILED { background: rgba(240,68,98,.18); color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>FinPay — Indian Digital Payment Simulator (INR ₹)</h1>
+    <span class="badge">Simulated Classroom &amp; BI Demo • FinTechOpsDB (india schema)</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total Transactions</div><div class="val" id="k_cnt">-</div></div>
+    <div class="kpi"><div class="lbl">Total Payment Volume (₹)</div><div class="val" id="k_vol">-</div></div>
+    <div class="kpi"><div class="lbl">Approval Rate</div><div class="val" id="k_app">-</div></div>
+    <div class="kpi"><div class="lbl">Failed Transactions</div><div class="val" id="k_fail">-</div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="g2">
+        <div><label>Customer Name</label><input id="customer_name" value="Rahul Sharma" /></div>
+        <div><label>Customer Email</label><input id="customer_email" value="rahul.sharma@demo.in" /></div>
+      </div>
+      <div class="g2">
+        <div><label>Merchant</label>
+          <select id="merchant_id">
+            <option value="1">Reliance Retail</option>
+            <option value="2">Flipkart</option>
+            <option value="3">Swiggy</option>
+            <option value="4">Tata Digital</option>
+            <option value="5">Apollo Pharmacy</option>
+          </select>
+        </div>
+        <div><label>Gateway</label>
+          <select id="gateway_id">
+            <option value="1">Razorpay</option>
+            <option value="2">Cashfree</option>
+            <option value="3">PayU</option>
+            <option value="4">PhonePe PG</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2">
+        <div><label>Payment Method</label>
+          <select id="method_id">
+            <option value="1">UPI</option>
+            <option value="2">Credit Card</option>
+            <option value="3">Debit Card</option>
+            <option value="4">Net Banking</option>
+            <option value="5">Digital Wallets</option>
+          </select>
+        </div>
+        <div><label>Indian State</label>
+          <select id="region_id">
+            <option value="1">Karnataka</option>
+            <option value="2">Maharashtra</option>
+            <option value="3">Tamil Nadu</option>
+            <option value="4">Delhi</option>
+            <option value="5">Telangana</option>
+            <option value="6">Gujarat</option>
+            <option value="7">Uttar Pradesh</option>
+            <option value="8">West Bengal</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2">
+        <div><label>Amount (INR ₹)</label><input id="amount_inr" type="number" step="0.01" min="1" value="2500" /></div>
+        <div><label>Payment Reference (Optional)</label><input id="payment_ref" placeholder="Auto or IN-DEMO-001" /></div>
+      </div>
+
+      <div class="btns">
+        <button class="btn-blue" onclick="createPayment(false, 'PENDING')">1. Create Payment (PENDING → Show in DBeaver first)</button>
+        <button class="btn-green" onclick="createPayment(true, 'SUCCESS')">Pay &amp; Confirm (SUCCESS)</button>
+        <button class="btn-cyan" onclick="loadRahulDemo()">Load Rahul Demo (IN-DEMO-001)</button>
+      </div>
+
+      <div id="out" class="out">Ready. Step 1: Create PENDING payment -> verify in DBeaver -> wait 10s for Power BI refresh!</div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Ref</th><th>Customer / Merchant</th><th>Method / State</th><th>Amount (₹)</th><th>Status</th><th>Update</th></tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function loadRahulDemo() {
+      document.getElementById("customer_name").value = "Rahul Sharma";
+      document.getElementById("customer_email").value = "rahul.sharma@demo.in";
+      document.getElementById("merchant_id").value = "1";
+      document.getElementById("gateway_id").value = "1";
+      document.getElementById("method_id").value = "1";
+      document.getElementById("region_id").value = "1";
+      document.getElementById("amount_inr").value = "2500";
+      document.getElementById("payment_ref").value = "IN-DEMO-001";
+    }
+
+    async function createPayment(autoConfirm, finalStatus) {
+      const ref = document.getElementById("payment_ref").value.trim();
+      document.getElementById("out").textContent = "Submitting...";
+      const body = {
+        customer_name: document.getElementById("customer_name").value.trim(),
+        customer_email: document.getElementById("customer_email").value.trim(),
+        merchant_id: Number(document.getElementById("merchant_id").value),
+        gateway_id: Number(document.getElementById("gateway_id").value),
+        method_id: Number(document.getElementById("method_id").value),
+        region_id: Number(document.getElementById("region_id").value),
+        amount_inr: Number(document.getElementById("amount_inr").value),
+        payment_ref: ref || null,
+        auto_confirm: autoConfirm,
+        final_status: finalStatus
+      };
+      let r, data;
+      try {
+        r = await fetch("/api/payments", {
+          method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+        });
+        data = await r.json();
+      } catch (err) {
+        document.getElementById("out").textContent = "Request failed: " + err;
+        return;
+      }
+      let msg = JSON.stringify(data, null, 2);
+      if (r.status === 409 && body.payment_ref === "IN-DEMO-001") {
+        msg += "\n\nIN-DEMO-001 already exists. Run database/dbeaver/03_FinPay_Classroom_Demo_Rahul.sql (or delete the row) to reset the demo, or change the Payment Reference.";
+      }
+      document.getElementById("out").textContent = msg;
+      document.getElementById("payment_ref").value = "";
+      loadPayments();
+    }
+
+    async function setStatus(ref, status) {
+      const r = await fetch(`/api/payments/${encodeURIComponent(ref)}/status`, {
+        method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ status })
+      });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      loadPayments();
+    }
+
+    async function loadPayments() {
+      let r, d;
+      try {
+        r = await fetch("/api/payments?limit=12");
+        d = await r.json();
+      } catch (err) {
+        document.getElementById("out").textContent = "Cannot reach FinPay API (is the backend running?): " + err;
+        return;
+      }
+      if (!r.ok) {
+        document.getElementById("out").textContent = "API error " + r.status + ": " + (d.detail || JSON.stringify(d));
+        return;
+      }
+      const k = d.kpis || {};
+      document.getElementById("k_cnt").textContent = k.total_transactions ?? "-";
+      document.getElementById("k_vol").textContent = k.total_volume_inr != null ? "₹" + Number(k.total_volume_inr).toLocaleString("en-IN") : "-";
+      document.getElementById("k_app").textContent = k.approval_rate_pct != null ? k.approval_rate_pct + "%" : "-";
+      document.getElementById("k_fail").textContent = k.failed_transactions ?? "-";
+
+      const tb = document.getElementById("tb");
+      tb.innerHTML = "";
+      for (const p of (d.payments || [])) {
+        const tr = document.createElement("tr");
+        const cell = (children) => {
+          const td = document.createElement("td");
+          for (const child of children) td.append(child);
+          tr.appendChild(td);
+        };
+        const strong = document.createElement("strong");
+        strong.textContent = p.payment_ref;
+        cell([strong]);
+
+        const muted = (text) => {
+          const span = document.createElement("span");
+          span.style.color = "#9eb3d1";
+          span.textContent = text;
+          return span;
+        };
+        cell([p.customer_name, document.createElement("br"), muted(p.merchant_name)]);
+        cell([p.payment_method, document.createElement("br"), muted(p.region_state)]);
+        cell(["₹" + Number(p.amount_inr).toLocaleString("en-IN")]);
+
+        const pill = document.createElement("span");
+        pill.className = "pill " + p.status;
+        pill.textContent = p.status;
+        cell([pill]);
+
+        const okBtn = document.createElement("button");
+        okBtn.className = "btn-green btn-sm";
+        okBtn.textContent = "Success";
+        okBtn.addEventListener("click", () => setStatus(p.payment_ref, "SUCCESS"));
+        const failBtn = document.createElement("button");
+        failBtn.className = "btn-red btn-sm";
+        failBtn.textContent = "Fail";
+        failBtn.addEventListener("click", () => setStatus(p.payment_ref, "FAILED"));
+        cell([okBtn, failBtn]);
+
+        tb.appendChild(tr);
+      }
+    }
+    loadPayments();
+    setInterval(loadPayments, 3000);
+  </script>
+</body>
+</html>

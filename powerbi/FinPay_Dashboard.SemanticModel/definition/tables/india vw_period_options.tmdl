@@ -1,0 +1,23 @@
+table 'india vw_period_options'
+
+	column period_label
+		dataType: string
+		sortByColumn: sort_order
+		sourceColumn: period_label
+
+	column days_back
+		dataType: int64
+		sourceColumn: days_back
+
+	column sort_order
+		dataType: int64
+		sourceColumn: sort_order
+
+	partition 'india vw_period_options' = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="india",Item="vw_period_options"]}[Data]
+			in
+			    tbl

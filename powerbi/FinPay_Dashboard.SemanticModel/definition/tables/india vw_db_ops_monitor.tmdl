@@ -1,0 +1,42 @@
+table 'india vw_db_ops_monitor'
+
+	column india_insert_count
+		dataType: int64
+		sourceColumn: india_insert_count
+
+	column india_update_count
+		dataType: int64
+		sourceColumn: india_update_count
+
+	column india_delete_count
+		dataType: int64
+		sourceColumn: india_delete_count
+
+	column latest_payment_ref
+		dataType: string
+		sourceColumn: latest_payment_ref
+
+	column latest_amount_inr
+		dataType: double
+		sourceColumn: latest_amount_inr
+
+	column latest_status
+		dataType: string
+		sourceColumn: latest_status
+
+	column latest_sql_op
+		dataType: string
+		sourceColumn: latest_sql_op
+
+	column latest_op_ts
+		dataType: dateTime
+		sourceColumn: latest_op_ts
+
+	partition 'india vw_db_ops_monitor' = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="india",Item="vw_db_ops_monitor"]}[Data]
+			in
+			    tbl

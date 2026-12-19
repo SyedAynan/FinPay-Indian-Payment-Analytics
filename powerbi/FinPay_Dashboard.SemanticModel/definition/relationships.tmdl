@@ -1,0 +1,3 @@
+relationship r_pay_date
+	fromColumn: 'india vw_payment_details'.payment_date
+	toColumn: 'india dim_date'.full_date

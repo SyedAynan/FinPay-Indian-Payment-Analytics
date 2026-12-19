@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<diagram version="1" name="FinPay_India_Schema">
+	<entities>
+		<data-source id="microsoft-fintechops-2026">
+			<entity id="1" name="dim_merchants" fq-name="FinTechOpsDB.india.dim_merchants" order="0" x="40" y="40">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="2" name="dim_gateways" fq-name="FinTechOpsDB.india.dim_gateways" order="1" x="40" y="200">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="3" name="dim_payment_methods" fq-name="FinTechOpsDB.india.dim_payment_methods" order="2" x="40" y="350">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="4" name="dim_regions" fq-name="FinTechOpsDB.india.dim_regions" order="3" x="40" y="470">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="5" name="payments" fq-name="FinTechOpsDB.india.payments" order="4" x="360" y="130">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="6" name="dim_date" fq-name="FinTechOpsDB.india.dim_date" order="5" x="680" y="40">
+				<path name="india"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+			<entity id="7" name="sql_ops_log" fq-name="FinTechOpsDB.dbo.sql_ops_log" order="6" x="680" y="280">
+				<path name="dbo"/>
+				<path name="FinTechOpsDB"/>
+			</entity>
+		</data-source>
+	</entities>
+	<relations>
+		<relation name="FK_in_pay_merchant" fq-name="FinTechOpsDB.india.payments.FK_in_pay_merchant" type="fk" pk-ref="1" fk-ref="5"/>
+		<relation name="FK_in_pay_gateway" fq-name="FinTechOpsDB.india.payments.FK_in_pay_gateway" type="fk" pk-ref="2" fk-ref="5"/>
+		<relation name="FK_in_pay_method" fq-name="FinTechOpsDB.india.payments.FK_in_pay_method" type="fk" pk-ref="3" fk-ref="5"/>
+		<relation name="FK_in_pay_region" fq-name="FinTechOpsDB.india.payments.FK_in_pay_region" type="fk" pk-ref="4" fk-ref="5"/>
+	</relations>
+</diagram>

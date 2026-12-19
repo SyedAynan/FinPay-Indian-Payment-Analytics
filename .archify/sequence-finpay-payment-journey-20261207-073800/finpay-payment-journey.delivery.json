@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9ee2fb0e-d6a1-48db-adf4-96ef160015f9",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "S:\\FinPay-Indian-Payment-Analytics\\.archify\\sequence-finpay-payment-journey-20261207-073800\\candidate.json",
+  "output": "S:\\FinPay-Indian-Payment-Analytics\\.archify\\sequence-finpay-payment-journey-20261207-073800\\finpay-payment-journey.html",
+  "specification": {
+    "sha256": "3a7154c96d55940c9dfbf65a08dc699323dce02d6e8ecbddd1cfbf58d29bd2b3",
+    "bytes": 3915
+  },
+  "artifact": {
+    "sha256": "dd0c7d57e7db2ec4cf2d14085c31c5ac1d94bce7d5d05d27210f8a6ef34e171f",
+    "bytes": 760355
+  }
+}

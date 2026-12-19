@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 232" width="152" height="232" fill="none">
+  <defs>
+    <linearGradient id="phoneBody" x1="26" y1="16" x2="128" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A6E"/>
+      <stop offset="100%" stop-color="#102C5B"/>
+    </linearGradient>
+    <linearGradient id="phoneScreen" x1="34" y1="28" x2="118" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="78" cy="218" rx="46" ry="8" fill="#C7D9F0" fill-opacity="0.55"/>
+  <g transform="rotate(-6 76 112)">
+    <rect x="24" y="14" width="104" height="196" rx="18" fill="url(#phoneBody)" stroke="#3B5B94" stroke-width="1.5"/>
+    <rect x="31" y="23" width="90" height="178" rx="12" fill="url(#phoneScreen)"/>
+    <!-- Speaker notch -->
+    <rect x="61" y="28" width="30" height="4" rx="2" fill="#CBD5E1"/>
+    <!-- UPI badge -->
+    <rect x="41" y="42" width="70" height="26" rx="7" fill="#F3F7FD" stroke="#E1EAF5" stroke-width="1"/>
+    <text x="65" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#102C5B">UPI</text>
+    <polygon points="86,49 95,55 86,61" fill="#FF9933"/>
+    <polygon points="93,49 102,55 93,61" fill="#138808"/>
+    <!-- Success ring & checkmark -->
+    <circle cx="76" cy="108" r="26" fill="#E8F8F1"/>
+    <circle cx="76" cy="108" r="20" fill="#16B978"/>
+    <path d="M67 108.5 L73.5 115 L86 101" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Status text -->
+    <text x="76" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#102C5B">Payment</text>
+    <text x="76" y="166" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#102C5B">Successful!</text>
+    <rect x="46" y="177" width="60" height="13" rx="6.5" fill="#EAF2FE"/>
+    <text x="76" y="186.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.2" font-weight="600" fill="#2878F0">Digital India</text>
+  </g>
+</svg>

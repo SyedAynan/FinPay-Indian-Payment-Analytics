@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1436 82" width="1436" height="82" fill="none">
+  <defs>
+    <linearGradient id="hdrGrad" x1="0" y1="0" x2="1436" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6F0FC"/>
+      <stop offset="50%" stop-color="#EDF4FD"/>
+      <stop offset="100%" stop-color="#F3F7FD"/>
+    </linearGradient>
+    <linearGradient id="skyFade" x1="718" y1="22" x2="718" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C5DAF4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#DAE8F9" stop-opacity="0.16"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1436" height="82" fill="url(#hdrGrad)"/>
+  <!-- Translucent Indian skyline & monuments silhouette -->
+  <path d="M0 82 V66 H38 V52 H62 V64 H92 V42 H116 V64 H158 V56 H196 V66 H244 V44 H268 V36 H290 V44 H316 V66 H368 V54 H404 V66 H452 V48 H466 V40 H488 V40 H502 V48 H518 V66 H564 V58 H618 V44 C618 32, 636 24, 646 24 C656 24, 674 32, 674 44 V66 H712 V54 H752 V38 H774 V26 H796 V38 H818 V66 H856 V48 H892 V66 H932 V40 H966 V66 H1014 V50 H1048 V66 H1094 V34 H1118 V24 H1140 V34 H1164 V66 H1214 V52 H1258 V66 H1302 V42 H1336 V66 H1382 V50 H1414 V66 H1436 V82 Z" fill="url(#skyFade)"/>
+  <!-- India Gate arch detail near center -->
+  <path d="M776 66 V54 C776 47, 786 47, 786 54 V66 Z" fill="#EDF4FD" fill-opacity="0.65"/>
+</svg>

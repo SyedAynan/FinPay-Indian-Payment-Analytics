@@ -1,0 +1,46 @@
+table sql_ops_log
+
+	column op_id
+		dataType: int64
+		sourceColumn: op_id
+
+	column executed_ts
+		dataType: dateTime
+		sourceColumn: executed_ts
+
+	column op_type
+		dataType: string
+		sourceColumn: op_type
+
+	column target_object
+		dataType: string
+		sourceColumn: target_object
+
+	column rows_affected
+		dataType: int64
+		sourceColumn: rows_affected
+
+	column duration_ms
+		dataType: double
+		sourceColumn: duration_ms
+
+	column logical_reads
+		dataType: int64
+		sourceColumn: logical_reads
+
+	column channel
+		dataType: string
+		sourceColumn: channel
+
+	column sql_snippet
+		dataType: string
+		sourceColumn: sql_snippet
+
+	partition sql_ops_log = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="dbo",Item="sql_ops_log"]}[Data]
+			in
+			    tbl

@@ -1,0 +1,38 @@
+table 'india dim_date'
+
+	column date_key
+		dataType: int64
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		sourceColumn: full_date
+
+	column year_num
+		dataType: int64
+		sourceColumn: year_num
+
+	column month_num
+		dataType: int64
+		sourceColumn: month_num
+
+	column month_name
+		dataType: string
+		sourceColumn: month_name
+
+	column quarter_num
+		dataType: int64
+		sourceColumn: quarter_num
+
+	column fy_label
+		dataType: string
+		sourceColumn: fy_label
+
+	partition 'india dim_date' = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="india",Item="dim_date"]}[Data]
+			in
+			    tbl

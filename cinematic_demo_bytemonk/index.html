@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #f8fafc;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #cbd5e1;
+        --blue: #2563eb;
+        --amber: #f59e0b;
+        --emerald: #10b981;
+        --violet: #7c3aed;
+        --font-sans: system-ui, -apple-system, sans-serif;
+        --font-mono: ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background-color: var(--paper);
+        background-image: radial-gradient(#cbd5e1 1.6px, transparent 1.6px);
+        background-size: 28px 28px;
+      }
+
+      .top-bar {
+        position: absolute;
+        top: 44px;
+        left: 96px;
+        right: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .title-group h1 {
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .title-group p {
+        margin-top: 4px;
+        font-size: 20px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .time-badge {
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 2.5px solid var(--ink);
+        box-shadow: 4px 4px 0 #cbd5e1;
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--blue);
+      }
+
+      /* Main ByteMonk Architecture Canvas */
+      .canvas-svg {
+        position: absolute;
+        top: 130px;
+        left: 80px;
+        width: 1760px;
+        height: 760px;
+      }
+
+      .node-box {
+        fill: #ffffff;
+        stroke: #0f172a;
+        stroke-width: 3;
+        rx: 18;
+      }
+
+      .node-shadow {
+        fill: #cbd5e1;
+        rx: 18;
+      }
+
+      .node-hdr-blue { fill: #dbeafe; }
+      .node-hdr-amber { fill: #fef3c7; }
+      .node-hdr-green { fill: #d1fae5; }
+      .node-hdr-violet { fill: #ede9fe; }
+
+      .node-title {
+        font-family: var(--font-sans);
+        font-size: 22px;
+        font-weight: 800;
+        fill: #0f172a;
+      }
+
+      .node-sub {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        fill: #475569;
+      }
+
+      .node-body {
+        font-family: var(--font-sans);
+        font-size: 16px;
+        font-weight: 600;
+        fill: #1e293b;
+      }
+
+      .pipe {
+        fill: none;
+        stroke: #94a3b8;
+        stroke-width: 3.5;
+        stroke-dasharray: 10 8;
+        stroke-linecap: round;
+      }
+
+      .pipe-active {
+        fill: none;
+        stroke: #2563eb;
+        stroke-width: 5;
+        stroke-linecap: round;
+      }
+
+      .edge-label {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        fill: #1e293b;
+      }
+
+      .packet-pill {
+        filter: drop-shadow(0 6px 10px rgba(37, 99, 235, 0.35));
+      }
+
+      /* Bottom ByteMonk Explainer Caption Bar */
+      .caption-bar {
+        position: absolute;
+        bottom: 48px;
+        left: 160px;
+        right: 160px;
+        height: 112px;
+        background: var(--card);
+        border: 3px solid var(--ink);
+        border-radius: 20px;
+        box-shadow: 6px 6px 0 #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 40px;
+      }
+
+      .cap-step {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        opacity: 0;
+      }
+
+      .cap-num {
+        padding: 6px 16px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .cap-text {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .cap-accent-blue { color: var(--blue); }
+      .cap-accent-green { color: #059669; }
+      .cap-accent-violet { color: var(--violet); }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="24"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Header -->
+      <header id="hdr" class="top-bar clip" data-start="0" data-duration="24" data-track-index="0">
+        <div class="title-group">
+          <h1>How FinPay Processes a Live ₹2,500 UPI Payment</h1>
+          <p>End-to-End Architecture Flow · Simulator → FastAPI → SQL Server → DBeaver &amp; Power BI</p>
+        </div>
+        <div id="clock-pill" class="time-badge">LIVE FLOW · IN-DEMO-001</div>
+      </header>
+
+      <!-- ByteMonk SVG Diagram -->
+      <svg id="diagram" class="canvas-svg clip" viewBox="0 0 1760 760" data-start="0" data-duration="24" data-track-index="1">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- Connectors -->
+        <path id="p1" class="pipe" d="M 270 360 L 395 360" marker-end="url(#arrow)" />
+        <text x="332" y="340" text-anchor="middle" class="edge-label">1. Tap Pay</text>
+
+        <path id="p2" class="pipe" d="M 655 360 L 780 360" marker-end="url(#arrow)" />
+        <text x="717" y="340" text-anchor="middle" class="edge-label">2. POST /api/payments</text>
+
+        <path id="p3" class="pipe" d="M 1055 360 L 1180 360" marker-end="url(#arrow)" />
+        <text x="1117" y="340" text-anchor="middle" class="edge-label">3. Stored Procs</text>
+
+        <!-- Branch to DBeaver (top-right) -->
+        <path id="p4" class="pipe" d="M 1340 235 C 1340 165, 1380 150, 1435 150" marker-end="url(#arrow)" />
+        <text x="1330" y="175" text-anchor="end" class="edge-label">4. 5s Poll</text>
+
+        <!-- Branch to Power BI (bottom-right) -->
+        <path id="p5" class="pipe" d="M 1340 495 C 1340 570, 1380 585, 1435 585" marker-end="url(#arrow)" />
+        <text x="1330" y="565" text-anchor="end" class="edge-label">5. PT10S APR</text>
+
+        <!-- Node 1: Illustrated Person (Rahul Sharma) + Phone -->
+        <g id="node-rahul" transform="translate(30, 195)">
+          <rect class="node-shadow" x="6" y="6" width="240" height="330" />
+          <rect class="node-box" x="0" y="0" width="240" height="330" />
+          <rect class="node-hdr-blue" x="3" y="3" width="234" height="48" rx="15" />
+          <text x="120" y="34" text-anchor="middle" class="node-title">Rahul Sharma</text>
+
+          <!-- Clean Flat Vector Person + Phone -->
+          <circle cx="88" cy="112" r="26" fill="#fde68a" stroke="#0f172a" stroke-width="3" />
+          <path d="M 62 104 C 66 84, 110 84, 114 104" fill="#0f172a" />
+          <path d="M 46 210 C 46 162, 130 162, 130 210 Z" fill="#2563eb" stroke="#0f172a" stroke-width="3" />
+
+          <!-- Smartphone in hand -->
+          <rect x="132" y="102" width="76" height="124" rx="12" fill="#0f172a" />
+          <rect x="138" y="112" width="64" height="100" rx="7" fill="#ecfdf5" />
+          <text x="170" y="146" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="800" fill="#0f172a">UPI PAY</text>
+          <text x="170" y="168" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="800" fill="#059669">₹2,500</text>
+          <rect x="148" y="180" width="44" height="20" rx="6" fill="#2563eb" />
+          <text x="170" y="194" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="700" fill="#ffffff">PAY</text>
+
+          <!-- Animated Tap Pulse -->
+          <circle id="tap-ring" cx="170" cy="190" r="10" fill="none" stroke="#2563eb" stroke-width="3" opacity="0" />
+
+          <text x="120" y="264" text-anchor="middle" class="node-body">Reliance Retail</text>
+          <text x="120" y="290" text-anchor="middle" class="node-sub">UPI · Karnataka</text>
+          <text x="120" y="312" text-anchor="middle" class="node-sub">Ref: IN-DEMO-001</text>
+        </g>
+
+        <!-- Node 2: Payment Simulator UI (:8600) -->
+        <g id="node-sim" transform="translate(395, 250)">
+          <rect class="node-shadow" x="6" y="6" width="260" height="220" />
+          <rect class="node-box" x="0" y="0" width="260" height="220" />
+          <rect class="node-hdr-blue" x="3" y="3" width="254" height="52" rx="15" />
+          <text x="130" y="36" text-anchor="middle" class="node-title">Payment Simulator</text>
+          <text x="130" y="84" text-anchor="middle" class="node-sub">http://127.0.0.1:8600</text>
+          <text x="130" y="118" text-anchor="middle" class="node-body">Gateway: Razorpay</text>
+          <text x="130" y="146" text-anchor="middle" class="node-body">Amount: ₹2,500.00</text>
+          <rect id="sim-badge" x="45" y="168" width="170" height="32" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+          <text id="sim-badge-txt" x="130" y="189" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="700" fill="#1d4ed8">READY → SEND</text>
+        </g>
+
+        <!-- Node 3: FastAPI Backend -->
+        <g id="node-api" transform="translate(780, 240)">
+          <rect class="node-shadow" x="6" y="6" width="275" height="240" />
+          <rect class="node-box" x="0" y="0" width="275" height="240" />
+          <rect class="node-hdr-amber" x="3" y="3" width="269" height="52" rx="15" />
+          <text x="137" y="36" text-anchor="middle" class="node-title">FastAPI Service</text>
+          <text x="137" y="84" text-anchor="middle" class="node-sub">backend/payment_service.py</text>
+          <text x="137" y="120" text-anchor="middle" class="node-body">1. Validate &amp; Risk Score (15)</text>
+          <text x="137" y="148" text-anchor="middle" class="node-body">2. Idempotency Guard (409)</text>
+          <text x="137" y="176" text-anchor="middle" class="node-body">3. Call SQL Stored Procs</text>
+          <rect x="42" y="194" width="190" height="30" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+          <text x="137" y="214" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="700" fill="#92400e">200 OK · SETTLED</text>
+        </g>
+
+        <!-- Node 4: SQL Server FinTechOpsDB -->
+        <g id="node-sql" transform="translate(1180, 235)">
+          <rect class="node-shadow" x="6" y="6" width="290" height="260" />
+          <rect class="node-box" x="0" y="0" width="290" height="260" />
+          <rect class="node-hdr-green" x="3" y="3" width="284" height="52" rx="15" />
+          <text x="145" y="36" text-anchor="middle" class="node-title">SQL Server 2022</text>
+          <text x="145" y="82" text-anchor="middle" class="node-sub">FinTechOpsDB (india schema)</text>
+          <text x="145" y="116" text-anchor="middle" class="node-body">usp_create_payment</text>
+          <text x="145" y="142" text-anchor="middle" class="node-sub">→ PENDING + INSERT log</text>
+          <text x="145" y="174" text-anchor="middle" class="node-body">usp_update_payment_status</text>
+          <text x="145" y="200" text-anchor="middle" class="node-sub">→ SETTLED + UPDATE log</text>
+          <rect x="35" y="216" width="220" height="30" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+          <text x="145" y="236" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="700" fill="#065f46">Net: ₹2,455 | Fee: ₹45</text>
+        </g>
+
+        <!-- Node 5: DBeaver Cockpit (Top Right) -->
+        <g id="node-dbeaver" transform="translate(1435, 35)">
+          <rect class="node-shadow" x="6" y="6" width="305" height="215" />
+          <rect class="node-box" x="0" y="0" width="305" height="215" />
+          <rect class="node-hdr-violet" x="3" y="3" width="299" height="48" rx="15" />
+          <text x="152" y="34" text-anchor="middle" class="node-title">DBeaver (T + 5s)</text>
+          <text x="152" y="76" text-anchor="middle" class="node-sub">01_FinPay_Live_Monitor.sql</text>
+          <text x="152" y="110" text-anchor="middle" class="node-body">KPI: 19 txns · ₹205,988</text>
+          <text x="152" y="138" text-anchor="middle" class="node-body">Row 1: IN-DEMO-001 SETTLED</text>
+          <rect x="42" y="162" width="220" height="32" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+          <text x="152" y="183" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="700" fill="#5b21b6">5s AUTO-REFRESH</text>
+        </g>
+
+        <!-- Node 6: Power BI PBIP (Bottom Right) -->
+        <g id="node-pbi" transform="translate(1435, 505)">
+          <rect class="node-shadow" x="6" y="6" width="305" height="215" />
+          <rect class="node-box" x="0" y="0" width="305" height="215" />
+          <rect class="node-hdr-green" x="3" y="3" width="299" height="48" rx="15" />
+          <text x="152" y="34" text-anchor="middle" class="node-title">Power BI (T + 10s)</text>
+          <text x="152" y="76" text-anchor="middle" class="node-sub">FinPay_Dashboard.pbip</text>
+          <text x="152" y="110" text-anchor="middle" class="node-body">Total Vol: ₹2.06 L (+₹2.5K)</text>
+          <text x="152" y="138" text-anchor="middle" class="node-body">5 Pages + SQL Audit Live</text>
+          <rect x="42" y="162" width="220" height="32" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+          <text x="152" y="183" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="700" fill="#065f46">DirectQuery · PT10S APR</text>
+        </g>
+
+        <!-- Moving Data Packet (ByteMonk style animated token) -->
+        <g id="packet" class="packet-pill" transform="translate(215, 360)" opacity="0">
+          <rect x="-56" y="-20" width="112" height="40" rx="20" fill="#2563eb" stroke="#0f172a" stroke-width="2.5" />
+          <text x="0" y="6" text-anchor="middle" font-family="ui-monospace" font-size="15" font-weight="800" fill="#ffffff">₹2,500 UPI</text>
+        </g>
+
+        <!-- Second packet for Power BI branch -->
+        <g id="packet-pbi" class="packet-pill" transform="translate(1340, 495)" opacity="0">
+          <rect x="-52" y="-18" width="104" height="36" rx="18" fill="#10b981" stroke="#0f172a" stroke-width="2.5" />
+          <text x="0" y="5" text-anchor="middle" font-family="ui-monospace" font-size="14" font-weight="800" fill="#ffffff">SETTLED</text>
+        </g>
+      </svg>
+
+      <!-- Bottom Caption Bar (ByteMonk narration strip) -->
+      <div id="captions" class="caption-bar clip" data-start="0" data-duration="24" data-track-index="2">
+        <div id="cap-1" class="cap-step">
+          <span class="cap-num">STEP 1</span>
+          <span class="cap-text">Rahul taps <span class="cap-accent-blue">Pay ₹2,500 UPI</span> on his phone in FinPay Checkout.</span>
+        </div>
+        <div id="cap-2" class="cap-step">
+          <span class="cap-num">STEP 2</span>
+          <span class="cap-text">Simulator sends <span class="cap-accent-blue">POST /api/payments</span> to FastAPI for risk &amp; duplicate checks.</span>
+        </div>
+        <div id="cap-3" class="cap-step">
+          <span class="cap-num">STEP 3</span>
+          <span class="cap-text">SQL Server settles <span class="cap-accent-green">IN-DEMO-001</span> and logs INSERT + UPDATE to <span class="cap-accent-blue">sql_ops_log</span>.</span>
+        </div>
+        <div id="cap-4" class="cap-step">
+          <span class="cap-num">STEP 4 · 5s</span>
+          <span class="cap-text">DBeaver's <span class="cap-accent-violet">Live Monitor</span> picks up the settled payment and updated KPIs first.</span>
+        </div>
+        <div id="cap-5" class="cap-step">
+          <span class="cap-num">STEP 5 · 10s</span>
+          <span class="cap-text">Power BI <span class="cap-accent-green">DirectQuery (PT10S APR)</span> refreshes all 5 pages automatically.</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Step 1 (0 -> 4.5s): Rahul taps Pay
+      tl.fromTo("#cap-1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 0.2);
+      tl.fromTo("#node-rahul", { scale: 0.96 }, { scale: 1.03, duration: 0.4, ease: "power2.out" }, 0.5);
+      tl.fromTo("#tap-ring", { opacity: 0.9, attr: { r: 8 } }, { opacity: 0, attr: { r: 34 }, duration: 0.7, ease: "power2.out" }, 1.2);
+      tl.to("#node-rahul", { scale: 1.0, duration: 0.3 }, 2.2);
+      tl.to("#packet", { opacity: 1, duration: 0.25 }, 2.3);
+      tl.to("#packet", { x: 420, y: 360, duration: 1.2, ease: "power2.inOut" }, 2.5);
+      tl.to("#cap-1", { opacity: 0, y: -8, duration: 0.3 }, 4.1);
+
+      // Step 2 (4.5 -> 9.0s): Simulator -> FastAPI
+      tl.fromTo("#cap-2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 4.5);
+      tl.to("#node-sim", { scale: 1.03, duration: 0.35 }, 4.6);
+      tl.to("#packet", { x: 800, y: 360, duration: 1.3, ease: "power2.inOut" }, 5.4);
+      tl.to("#node-sim", { scale: 1.0, duration: 0.3 }, 6.4);
+      tl.to("#node-api", { scale: 1.03, duration: 0.35 }, 6.7);
+      tl.to("#cap-2", { opacity: 0, y: -8, duration: 0.3 }, 8.6);
+
+      // Step 3 (9.0 -> 14.0s): FastAPI -> SQL Server
+      tl.fromTo("#cap-3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 9.0);
+      tl.to("#packet", { x: 1200, y: 360, duration: 1.3, ease: "power2.inOut" }, 9.5);
+      tl.to("#node-api", { scale: 1.0, duration: 0.3 }, 10.5);
+      tl.to("#node-sql", { scale: 1.04, duration: 0.4 }, 10.8);
+      tl.to("#packet", { opacity: 0, duration: 0.25 }, 11.4);
+      tl.to("#cap-3", { opacity: 0, y: -8, duration: 0.3 }, 13.6);
+
+      // Step 4 (14.0 -> 19.0s): SQL Server -> DBeaver (T + 5s)
+      tl.fromTo("#cap-4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 14.0);
+      tl.fromTo("#packet-pbi", { opacity: 0, x: 1340, y: 235 }, { opacity: 1, x: 1455, y: 150, duration: 1.2, ease: "power2.inOut" }, 14.4);
+      tl.to("#node-sql", { scale: 1.0, duration: 0.3 }, 15.2);
+      tl.to("#node-dbeaver", { scale: 1.04, duration: 0.4 }, 15.6);
+      tl.to("#packet-pbi", { opacity: 0, duration: 0.25 }, 16.0);
+      tl.to("#cap-4", { opacity: 0, y: -8, duration: 0.3 }, 18.6);
+
+      // Step 5 (19.0 -> 24.0s): SQL Server -> Power BI (T + 10s)
+      tl.fromTo("#cap-5", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 19.0);
+      tl.to("#node-dbeaver", { scale: 1.0, duration: 0.3 }, 19.2);
+      tl.fromTo("#packet-pbi", { opacity: 0, x: 1340, y: 495 }, { opacity: 1, x: 1455, y: 585, duration: 1.2, ease: "power2.inOut" }, 19.4);
+      tl.to("#node-pbi", { scale: 1.04, duration: 0.4 }, 20.6);
+      tl.to("#packet-pbi", { opacity: 0, duration: 0.25 }, 21.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+expression SqlServerHost = "127.0.0.1,1433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression SqlDatabaseName = "FinTechOpsDB" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

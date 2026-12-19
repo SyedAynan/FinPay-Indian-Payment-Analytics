@@ -1,0 +1,239 @@
+table _Measures
+
+	measure 'Selected Period Days' = SELECTEDVALUE('india vw_period_options'[days_back], 30)
+		formatString: #,0
+
+	measure 'Selected Period Label' = "Last " & [Selected Period Days] & " Days"
+
+	measure 'Is In Selected Period' = IF(MAX('india vw_payment_details'[days_ago]) <= [Selected Period Days], 1, 0)
+		formatString: 0
+
+	measure 'Total Transactions' = VAR _Days = [Selected Period Days] RETURN CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'Total Transactions Display' = VAR _t = [Total Transactions] RETURN IF(_t >= 1000, FORMAT(DIVIDE(_t, 1000), "0.00") & "K", FORMAT(_t, "#,0"))
+
+	measure 'Total Payment Volume' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Total Payment Volume Display' = VAR _v = [Total Payment Volume] RETURN IF(_v >= 10000000, "₹" & FORMAT(DIVIDE(_v, 10000000), "0.00") & " Cr", IF(_v >= 100000, "₹" & FORMAT(DIVIDE(_v, 100000), "0.00") & " L", "₹" & FORMAT(_v, "#,0")))
+
+	measure 'Successful Transactions' = VAR _Days = [Selected Period Days] RETURN CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] IN {"SUCCESS", "SETTLED"}, 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'Failed Transactions' = VAR _Days = [Selected Period Days] RETURN CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] = "FAILED", 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'Pending Transactions' = VAR _Days = [Selected Period Days] RETURN CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] = "PENDING", 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'Approval Rate' = VAR _t = [Total Transactions] RETURN IF(ISBLANK(_t), BLANK(), DIVIDE(COALESCE([Successful Transactions], 0), _t, 0))
+		formatString: 0.0%
+
+	measure 'Failure Rate' = VAR _t = [Total Transactions] RETURN IF(ISBLANK(_t), BLANK(), DIVIDE(COALESCE([Failed Transactions], 0), _t, 0))
+		formatString: 0.0%
+
+	measure 'Average Transaction Value' = VAR _Days = [Selected Period Days] RETURN CALCULATE(AVERAGE('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Total Processing Fees' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[fee_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Net Settlement' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[net_settlement_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Net Settlement Footer' = VAR _v = [Net Settlement] RETURN "Net Settlement: " & IF(_v >= 10000000, "₹" & FORMAT(DIVIDE(_v, 10000000), "0.00") & " Cr", IF(_v >= 100000, "₹" & FORMAT(DIVIDE(_v, 100000), "0.00") & " Lakh", "₹" & FORMAT(_v, "#,0")))
+
+	measure 'UPI Transactions' = VAR _Days = [Selected Period Days] RETURN CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[payment_method] = "UPI", 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'UPI Payment Volume' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[payment_method] = "UPI", 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'UPI Share' = VAR _t = [Total Transactions] RETURN IF(ISBLANK(_t), BLANK(), DIVIDE(COALESCE([UPI Transactions], 0), _t, 0))
+		formatString: 0.0%
+
+	measure 'Regional Payment Volume' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Merchant Payment Volume' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Month-over-Month Growth' = VAR _Days = [Selected Period Days] VAR CurrVol = CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevVol = CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrVol - PrevVol, PrevVol, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Growth Footer' = "Growth: " & FORMAT([Month-over-Month Growth], "+0.0%;-0.0%;0.0%")
+
+	measure 'Transactions Growth' = VAR _Days = [Selected Period Days] VAR CurrCnt = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevCnt = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrCnt - PrevCnt, PrevCnt, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Transactions Delta Label' = VAR _g = [Transactions Growth] RETURN IF(_g >= 0, "▲ +" & FORMAT(_g, "0.0%"), "▼ " & FORMAT(_g, "0.0%"))
+
+	measure 'Volume Delta Label' = VAR _g = [Month-over-Month Growth] RETURN IF(_g >= 0, "▲ +" & FORMAT(_g, "0.0%"), "▼ " & FORMAT(_g, "0.0%"))
+
+	measure 'Approval Rate Delta' = VAR _Days = [Selected Period Days] VAR CurrOk = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] IN {"SUCCESS", "SETTLED"}, 'india vw_payment_details'[days_ago] <= _Days) VAR CurrAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevOk = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] IN {"SUCCESS", "SETTLED"}, 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) VAR PrevAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrOk, CurrAll, 0) - DIVIDE(PrevOk, PrevAll, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Approval Delta Label' = VAR _d = [Approval Rate Delta] RETURN IF(_d >= 0, "▲ +" & FORMAT(_d, "0.0%"), "▼ " & FORMAT(_d, "0.0%"))
+
+	measure 'Failure Delta Label' = VAR _d = [Failure Rate Change] RETURN IF(_d >= 0, "▲ +" & FORMAT(_d, "0.0%"), "▼ " & FORMAT(_d, "0.0%"))
+
+	measure 'Pending Rate Delta' = VAR _Days = [Selected Period Days] VAR CurrP = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] = "PENDING", 'india vw_payment_details'[days_ago] <= _Days) VAR CurrAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevP = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] = "PENDING", 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) VAR PrevAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrP, CurrAll, 0) - DIVIDE(PrevP, PrevAll, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Pending Delta Label' = VAR _d = [Pending Rate Delta] RETURN IF(_d >= 0, "▲ +" & FORMAT(_d, "0.0%"), "▼ " & FORMAT(_d, "0.0%"))
+
+	measure 'Risky Transaction Rate' = VAR _t = [Total Transactions] RETURN IF(ISBLANK(_t), BLANK(), DIVIDE(COALESCE([Risky Transactions], 0), _t, 0))
+		formatString: 0.0%
+
+	measure 'Risky Rate Delta' = VAR _Days = [Selected Period Days] VAR CurrR = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[risk_score] >= 70, 'india vw_payment_details'[days_ago] <= _Days) VAR CurrAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevR = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[risk_score] >= 70, 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) VAR PrevAll = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrR, CurrAll, 0) - DIVIDE(PrevR, PrevAll, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Risky Rate Delta Label' = VAR _d = [Risky Rate Delta] RETURN IF(_d >= 0, "▲ +" & FORMAT(_d, "0.0%"), "▼ " & FORMAT(_d, "0.0%"))
+
+	measure 'Blocked Growth' = VAR _Days = [Selected Period Days] VAR CurrB = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[is_blocked] = TRUE(), 'india vw_payment_details'[days_ago] <= _Days) VAR PrevB = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[is_blocked] = TRUE(), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(CurrB - PrevB, PrevB, 0)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Blocked Delta Label' = VAR _g = [Blocked Growth] RETURN IF(_g >= 0, "▲ +" & FORMAT(_g, "0.0%"), "▼ " & FORMAT(_g, "0.0%"))
+
+	measure 'Delta Color Volume' = IF([Month-over-Month Growth] >= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Txns' = IF([Transactions Growth] >= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Approval' = IF([Approval Rate Delta] >= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Failure' = IF([Failure Rate Change] <= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Pending' = IF([Pending Rate Delta] <= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Risky' = IF([Risky Rate Delta] <= 0, "#16B978", "#EA4561")
+
+	measure 'Delta Color Blocked' = IF([Blocked Growth] >= 0, "#2878F0", "#16B978")
+
+	measure 'Financial Year Performance' = CALCULATE([Total Payment Volume], VALUES('india dim_date'[fy_label]))
+		formatString: "₹"#,0.00
+
+	measure 'Last Refreshed' = FORMAT(NOW(), "dd MMM yyyy hh:mm AM/PM")
+
+	measure 'DB Connection Status' = VAR _Ops = MAX('india vw_db_ops_monitor'[india_insert_count]) + MAX('india vw_db_ops_monitor'[india_update_count]) + MAX('india vw_db_ops_monitor'[india_delete_count]) VAR _Latest = MAX('india vw_db_ops_monitor'[latest_op_ts]) RETURN IF(ISBLANK(_Latest), "Connected • FinTechOpsDB", "Live • FinTechOpsDB (" & FORMAT(_Ops, "#,0") & " ops)")
+
+	measure 'Status Color' = SWITCH(MAX('india vw_payment_details'[status]), "SUCCESS", "#16B978", "SETTLED", "#2878F0", "PENDING", "#D97706", "FAILED", "#EA4561", "#6B7A90")
+
+	measure 'Status Bg Color' = SWITCH(MAX('india vw_payment_details'[status]), "SUCCESS", "#E8F8F1", "SETTLED", "#EAF2FE", "PENDING", "#FEF3C7", "FAILED", "#FEE2E2", "#F3F7FD")
+
+	measure 'Risk Score Color' = VAR _Score = MAX('india vw_payment_details'[risk_score]) RETURN IF(ISBLANK(_Score), "#6B7A90", IF(_Score >= 70, "#EA4561", IF(_Score >= 40, "#D97706", "#16B978")))
+
+	measure 'Risk Score Bg Color' = VAR _Score = MAX('india vw_payment_details'[risk_score]) RETURN IF(ISBLANK(_Score), "#F3F7FD", IF(_Score >= 70, "#FEE2E2", IF(_Score >= 40, "#FEF3C7", "#E8F8F1")))
+
+	measure 'State Share Bg Color' = VAR _s = [State Share %] RETURN IF(_s >= 0.20, "#BFDBFE", IF(_s >= 0.12, "#DBEAFE", "#EAF2FE"))
+
+	measure 'Center Label Total Volume' = [Total Payment Volume Display] & UNICHAR(10) & "Total"
+
+	measure 'Center Label Txn Count' = [Total Transactions Display] & UNICHAR(10) & "Total"
+
+	measure 'Center Label Volume' = [Total Payment Volume Display] & UNICHAR(10) & "Volume"
+
+	measure 'Center Label Success Rate' = FORMAT([Approval Rate], "0.0%") & UNICHAR(10) & "Success Rate"
+
+	measure 'Center Label Failure Rate' = FORMAT([Failure Rate], "0.0%") & UNICHAR(10) & "Failure Rate"
+
+	measure 'Top Merchant KPI' = VAR TopM = TOPN(1, VALUES('india vw_payment_details'[merchant_name]), [Merchant Payment Volume], DESC, 'india vw_payment_details'[merchant_name], ASC) VAR MName = CONCATENATEX(TopM, 'india vw_payment_details'[merchant_name], ", ") VAR MVol = CALCULATE([Total Payment Volume], KEEPFILTERS(TopM)) RETURN MName & " (₹" & FORMAT(MVol, "#,0") & ")"
+
+	measure 'Top Region KPI' = VAR TopS = TOPN(1, VALUES('india vw_payment_details'[region_state]), [Regional Payment Volume], DESC, 'india vw_payment_details'[region_state], ASC) VAR SName = CONCATENATEX(TopS, 'india vw_payment_details'[region_state], ", ") VAR SVol = CALCULATE([Total Payment Volume], KEEPFILTERS(TopS)) RETURN SName & " (₹" & FORMAT(SVol, "#,0") & ")"
+
+	measure 'Top Merchant Display' = VAR TopM = TOPN(1, VALUES('india vw_payment_details'[merchant_name]), [Merchant Payment Volume], DESC, 'india vw_payment_details'[merchant_name], ASC) VAR MName = CONCATENATEX(TopM, 'india vw_payment_details'[merchant_name], ", ") VAR MVol = CALCULATE([Total Payment Volume], KEEPFILTERS(TopM)) RETURN MName & UNICHAR(10) & IF(MVol >= 10000000, "₹" & FORMAT(DIVIDE(MVol, 10000000), "0.00") & " Cr", IF(MVol >= 100000, "₹" & FORMAT(DIVIDE(MVol, 100000), "0.00") & "L", "₹" & FORMAT(MVol, "#,0")))
+
+	measure 'Top Region Display' = VAR TopS = TOPN(1, VALUES('india vw_payment_details'[region_state]), [Regional Payment Volume], DESC, 'india vw_payment_details'[region_state], ASC) VAR SName = CONCATENATEX(TopS, 'india vw_payment_details'[region_state], ", ") VAR SVol = CALCULATE([Total Payment Volume], KEEPFILTERS(TopS)) RETURN SName & UNICHAR(10) & IF(SVol >= 10000000, "₹" & FORMAT(DIVIDE(SVol, 10000000), "0.00") & " Cr", IF(SVol >= 100000, "₹" & FORMAT(DIVIDE(SVol, 100000), "0.00") & "L", "₹" & FORMAT(SVol, "#,0")))
+
+	measure 'Top Merchant Share %' = VAR TopM = TOPN(1, VALUES('india vw_payment_details'[merchant_name]), [Merchant Payment Volume], DESC, 'india vw_payment_details'[merchant_name], ASC) RETURN DIVIDE(CALCULATE([Total Payment Volume], KEEPFILTERS(TopM)), [Total Payment Volume], 0)
+		formatString: 0.0%
+
+	measure 'Top Merchant Delta Label' = FORMAT([Top Merchant Share %], "0.0%") & " volume share"
+
+	measure 'Top Region Delta Label' = VAR TopS = TOPN(1, VALUES('india vw_payment_details'[region_state]), [Regional Payment Volume], DESC, 'india vw_payment_details'[region_state], ASC) RETURN FORMAT(DIVIDE(CALCULATE([Total Payment Volume], KEEPFILTERS(TopS)), [Total Payment Volume], 0), "0.0%") & " state share"
+
+	measure 'Total Merchants' = VAR _Days = [Selected Period Days] RETURN CALCULATE(DISTINCTCOUNT('india vw_payment_details'[merchant_name]), 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: #,0
+
+	measure 'Top 5 Merchant Share' = VAR Top5 = TOPN(5, VALUES('india vw_payment_details'[merchant_name]), [Merchant Payment Volume], DESC, 'india vw_payment_details'[merchant_name], ASC) RETURN DIVIDE(CALCULATE([Total Payment Volume], KEEPFILTERS(Top5)), [Total Payment Volume], 0)
+		formatString: 0.0%
+
+	measure 'State Share %' = DIVIDE([Regional Payment Volume], CALCULATE([Total Payment Volume], ALL('india vw_payment_details'[region_state])), 0)
+		formatString: 0.0%
+
+	measure 'Pending Rate' = VAR _t = [Total Transactions] RETURN IF(ISBLANK(_t), BLANK(), DIVIDE(COALESCE([Pending Transactions], 0), _t, 0))
+		formatString: 0.0%
+
+	measure 'Success Rate' = [Approval Rate]
+		formatString: 0.0%
+
+	measure 'Failed Payment Volume' = VAR _Days = [Selected Period Days] RETURN CALCULATE(SUM('india vw_payment_details'[amount_inr]), 'india vw_payment_details'[status] = "FAILED", 'india vw_payment_details'[days_ago] <= _Days)
+		formatString: "₹"#,0.00
+
+	measure 'Gateway Failure Rate' = [Failure Rate]
+		formatString: 0.0%
+
+	measure 'Payment Method Failure Rate' = [Failure Rate]
+		formatString: 0.0%
+
+	measure 'Regional Failure Count' = [Failed Transactions]
+		formatString: #,0
+
+	measure 'Previous Period Failure Rate' = VAR _Days = [Selected Period Days] VAR PrevFailed = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[status] = "FAILED", 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) VAR PrevTotal = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] > _Days && 'india vw_payment_details'[days_ago] <= _Days * 2) RETURN DIVIDE(PrevFailed, PrevTotal, 0)
+		formatString: 0.0%
+
+	measure 'Failure Rate Change' = [Failure Rate] - [Previous Period Failure Rate]
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Risky Transactions' = VAR _Days = [Selected Period Days] VAR _All = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) RETURN IF(ISBLANK(_All), BLANK(), COALESCE(CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[risk_score] >= 70, 'india vw_payment_details'[days_ago] <= _Days), 0))
+		formatString: #,0
+
+	measure 'Fraud Attempts Blocked' = VAR _Days = [Selected Period Days] VAR _All = CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[days_ago] <= _Days) RETURN IF(ISBLANK(_All), BLANK(), COALESCE(CALCULATE(COUNTROWS('india vw_payment_details'), 'india vw_payment_details'[is_blocked] = TRUE(), 'india vw_payment_details'[days_ago] <= _Days), 0))
+		formatString: #,0
+
+	measure 'Insight Volume Summary' = "Payment volume reached " & [Total Payment Volume Display] & " across " & FORMAT([Total Transactions], "#,0") & " txns (" & [Volume Delta Label] & " vs prior period)."
+
+	measure 'Insight Top Method' = "UPI remains the most preferred payment method (" & FORMAT([UPI Share], "0.0%") & ", " & FORMAT([UPI Transactions], "#,0") & " txns)."
+
+	measure 'Insight Failure Health' = "Failure rate is " & FORMAT([Failure Rate], "0.0%") & " (" & FORMAT([Failed Transactions], "#,0") & " failed, " & FORMAT([Pending Transactions], "#,0") & " pending)."
+
+	measure 'Insight Top Region' = VAR TopState = TOPN(1, VALUES('india vw_payment_details'[region_state]), [Regional Payment Volume], DESC, 'india vw_payment_details'[region_state], ASC) RETURN CONCATENATEX(TopState, 'india vw_payment_details'[region_state], ", ") & " leads in payment volume with " & FORMAT(DIVIDE(CALCULATE([Total Payment Volume], KEEPFILTERS(TopState)), [Total Payment Volume], 0), "0.0%") & " share."
+
+	measure 'Insight Top Merchant' = VAR TopM = TOPN(1, VALUES('india vw_payment_details'[merchant_name]), [Merchant Payment Volume], DESC, 'india vw_payment_details'[merchant_name], ASC) RETURN CONCATENATEX(TopM, 'india vw_payment_details'[merchant_name], ", ") & " is top merchant (" & FORMAT([Top Merchant Share %], "0.0%") & " share; Top-5: " & FORMAT([Top 5 Merchant Share], "0.0%") & ")."
+
+	measure 'Insight Top Gateway' = VAR TopG = TOPN(1, VALUES('india vw_payment_details'[gateway_name]), [Total Payment Volume], DESC, 'india vw_payment_details'[gateway_name], ASC) RETURN "Top Gateway: " & CONCATENATEX(TopG, 'india vw_payment_details'[gateway_name], ", ") & " (Approval " & FORMAT([Approval Rate], "0.0%") & ")."
+
+	measure 'Insight Failure Comparison' = "Failure rate is " & FORMAT([Failure Rate], "0.0%") & ", " & FORMAT([Failure Rate Change], "+0.0%;-0.0%;0.0%") & " vs prior period."
+
+	measure 'Insight Risky Method' = VAR TopFailM = TOPN(1, VALUES('india vw_payment_details'[payment_method]), [Failure Rate], DESC, 'india vw_payment_details'[payment_method], ASC) RETURN CONCATENATEX(TopFailM, 'india vw_payment_details'[payment_method], ", ") & " has the highest risk with " & FORMAT(CALCULATE([Failure Rate], KEEPFILTERS(TopFailM)), "0.0%") & " failure rate."
+
+	measure 'Insight Highest Failure State' = VAR TopFailS = TOPN(1, VALUES('india vw_payment_details'[region_state]), [Failed Transactions], DESC, 'india vw_payment_details'[region_state], ASC) RETURN CONCATENATEX(TopFailS, 'india vw_payment_details'[region_state], ", ") & " reports the most failed txns (" & FORMAT(DIVIDE(CALCULATE([Failed Transactions], KEEPFILTERS(TopFailS)), [Failed Transactions], 0), "0.0%") & ")."
+
+	measure 'Insight Success Health' = "Transaction success rate is " & FORMAT([Success Rate], "0.0%") & " (" & FORMAT([Successful Transactions], "#,0") & " txns)."
+
+	measure 'SQL Insert Count' = MAX('india vw_db_ops_monitor'[india_insert_count])
+		formatString: #,0
+
+	measure 'SQL Update Count' = MAX('india vw_db_ops_monitor'[india_update_count])
+		formatString: #,0
+
+	measure 'SQL Delete Count' = MAX('india vw_db_ops_monitor'[india_delete_count])
+		formatString: #,0
+
+	measure 'Latest Payment Ref' = MAX('india vw_db_ops_monitor'[latest_payment_ref])
+
+	measure 'Latest SQL Operation' = MAX('india vw_db_ops_monitor'[latest_sql_op])
+
+	column anchor_id
+		dataType: int64
+		isHidden
+		sourceColumn: anchor_id
+
+	partition _Measures = m
+		mode: directQuery
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    tbl = Source{[Schema="dbo",Item="vw_measure_anchor"]}[Data]
+			in
+			    tbl

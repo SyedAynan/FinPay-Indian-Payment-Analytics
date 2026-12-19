@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / HyperFrames tool-local state
+node_modules/
+**/.hyperframes/
+
+# Tool screenshots
+.freepi/

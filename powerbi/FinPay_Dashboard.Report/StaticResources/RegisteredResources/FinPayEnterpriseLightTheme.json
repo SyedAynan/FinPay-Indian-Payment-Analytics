@@ -1,0 +1,80 @@
+{
+  "name": "FinPayEnterpriseLightTheme",
+  "dataColors": [
+    "#2878F0",
+    "#7C5DFA",
+    "#16B978",
+    "#F5A623",
+    "#EA4561",
+    "#31B9E8",
+    "#102C5B"
+  ],
+  "background": "#F3F7FD",
+  "foreground": "#102C5B",
+  "tableAccent": "#2878F0",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E1EAF5"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#102C5B"
+              }
+            },
+            "fontSize": 11,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#102C5B"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#6B7A90"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#6B7A90"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

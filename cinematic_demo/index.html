@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #071224;
+        --surface: #0f203c;
+        --surface-elevated: #142a4f;
+        --border: rgba(148, 163, 184, 0.22);
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --blue: #2563eb;
+        --blue-soft: rgba(37, 99, 235, 0.18);
+        --emerald: #10b981;
+        --emerald-soft: rgba(16, 185, 129, 0.16);
+        --amber: #f59e0b;
+        --font-display: system-ui, -apple-system, sans-serif;
+        --font-mono: ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: var(--font-display);
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 700px at 50% 15%, rgba(37, 99, 235, 0.22), transparent 65%),
+          radial-gradient(900px 600px at 80% 85%, rgba(16, 185, 129, 0.14), transparent 60%),
+          var(--ground);
+      }
+
+      .stage-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+        background-size: 64px 64px;
+        pointer-events: none;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 60px 108px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+
+      .kicker {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #60a5fa;
+        margin-bottom: 18px;
+      }
+
+      .hero-title {
+        font-size: 96px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        text-align: center;
+        line-height: 1.06;
+      }
+
+      .hero-title .accent {
+        color: var(--emerald);
+      }
+
+      .hero-sub {
+        margin-top: 24px;
+        font-size: 30px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .split-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 48px;
+        align-items: center;
+      }
+
+      .story-copy h2 {
+        font-size: 56px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.12;
+        margin-bottom: 20px;
+      }
+
+      .story-copy p {
+        font-size: 26px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .step-pill {
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        color: #93c5fd;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 34px;
+        box-shadow: 0 28px 60px rgba(2, 6, 23, 0.55);
+      }
+
+      .phone-card {
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand-chip {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .status-badge {
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 17px;
+        font-weight: 700;
+        background: var(--emerald-soft);
+        color: var(--emerald);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      .kv-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 26px;
+      }
+
+      .kv-item {
+        background: var(--surface-elevated);
+        border-radius: 14px;
+        padding: 16px 20px;
+      }
+
+      .kv-label {
+        font-size: 15px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .kv-val {
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .pay-btn {
+        width: 100%;
+        padding: 20px;
+        border-radius: 14px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .code-panel {
+        font-family: var(--font-mono);
+        font-size: 21px;
+        line-height: 1.65;
+        background: #060e1c;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px;
+      }
+
+      .code-line {
+        white-space: nowrap;
+      }
+
+      .c-muted { color: #64748b; }
+      .c-blue { color: #60a5fa; }
+      .c-green { color: #34d399; }
+      .c-amber { color: #fbbf24; }
+
+      .table-card {
+        width: 100%;
+      }
+
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-mono);
+        font-size: 19px;
+      }
+
+      .tbl th {
+        text-align: left;
+        color: #93c5fd;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+      }
+
+      .tbl td {
+        padding: 15px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .tbl tr.highlight td {
+        background: rgba(16, 185, 129, 0.14);
+        color: #ecfdf5;
+        font-weight: 600;
+      }
+
+      .kpi-strip {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+
+      .kpi-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px 26px;
+      }
+
+      .kpi-title {
+        font-size: 18px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .kpi-num {
+        font-size: 44px;
+        font-weight: 700;
+      }
+
+      .kpi-delta {
+        margin-top: 8px;
+        font-size: 18px;
+        color: var(--emerald);
+        font-weight: 600;
+      }
+
+      .end-stack {
+        display: flex;
+        gap: 18px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .stack-pill {
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 22px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="stage-grid"></div>
+
+      <!-- Scene 1: Hook (0s - 3.2s) -->
+      <section id="scene-hook" class="scene clip" data-start="0" data-duration="3.2" data-track-index="0">
+        <div class="kicker">FinPay · Indian Digital Payment Monitoring</div>
+        <h1 id="hook-title" class="hero-title">One tap. <span class="accent">Live everywhere.</span></h1>
+        <p id="hook-sub" class="hero-sub">Watch Rahul's ₹2,500 UPI payment flow from checkout to SQL Server, DBeaver, and Power BI.</p>
+      </section>
+
+      <!-- Scene 2: Rahul Checkout (3.0s - 7.0s) -->
+      <section id="scene-checkout" class="scene clip" data-start="3.0" data-duration="4.0" data-track-index="1">
+        <div class="split-row">
+          <div class="story-copy">
+            <div class="step-pill">T + 0.0s · Payment Simulator (:8600)</div>
+            <h2>Rahul sends ₹2,500 via UPI</h2>
+            <p>Selecting Reliance Retail via Razorpay triggers an authenticated <span class="c-blue">POST /api/payments</span> request with idempotency protection.</p>
+          </div>
+          <div id="checkout-card" class="card phone-card">
+            <div class="card-top">
+              <div class="brand-chip">FinPay Checkout</div>
+              <div class="status-badge">UPI · Instant</div>
+            </div>
+            <div class="kv-grid">
+              <div class="kv-item">
+                <div class="kv-label">Customer</div>
+                <div class="kv-val">Rahul Sharma</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Amount</div>
+                <div class="kv-val">₹2,500.00</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Merchant &amp; Gateway</div>
+                <div class="kv-val">Reliance · Razorpay</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Region &amp; Risk</div>
+                <div class="kv-val">Karnataka · Score 15</div>
+              </div>
+            </div>
+            <div id="pay-cta" class="pay-btn">Pay ₹2,500.00 Now →</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3: SQL Server Stored Procedures & Audit (6.8s - 10.8s) -->
+      <section id="scene-sql" class="scene clip" data-start="6.8" data-duration="4.0" data-track-index="2">
+        <div class="split-row">
+          <div class="story-copy">
+            <div class="step-pill">T + 0.2s · SQL Server FinTechOpsDB</div>
+            <h2>Atomic settlement &amp; audit trail</h2>
+            <p>Stored procedures settle <span class="c-green">SETTLED</span> and log to <span class="c-blue">dbo.sql_ops_log</span>.</p>
+          </div>
+          <div id="sql-panel" class="code-panel">
+            <div class="code-line c-muted">-- 1. FastAPI calls stored procedure</div>
+            <div class="code-line c-blue">EXEC india.usp_create_payment @ref='IN-DEMO-001', @amt=2500</div>
+            <div class="code-line c-amber">  -&gt; INSERT india.payments (PENDING) + dbo.sql_ops_log</div>
+            <div class="code-line">&nbsp;</div>
+            <div class="code-line c-muted">-- 2. Gateway confirms &amp; settles net amount</div>
+            <div class="code-line c-blue">EXEC india.usp_update_payment_status @status='SETTLED'</div>
+            <div class="code-line c-green">  -&gt; SETTLED | Fee: ₹45.00 | Net: ₹2,455.00 | UPDATE logged</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: DBeaver 5s Live Monitor (10.6s - 14.3s) -->
+      <section id="scene-dbeaver" class="scene clip" data-start="10.6" data-duration="3.7" data-track-index="3">
+        <div class="story-copy" style="text-align:center; margin-bottom: 28px;">
+          <div class="step-pill">T + 5.0s · DBeaver Cockpit (Auto-refresh 5s)</div>
+          <h2>First to appear: DBeaver Live Monitor</h2>
+        </div>
+        <div id="dbeaver-card" class="card table-card">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>section</th>
+                <th>item</th>
+                <th>metric_1</th>
+                <th>metric_2</th>
+                <th>details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight">
+                <td>1. FINPAY KPI</td>
+                <td>19 txns (9 settled)</td>
+                <td>₹205,988.00</td>
+                <td>78.95% approved</td>
+                <td>Live SQL Server snapshot</td>
+              </tr>
+              <tr class="highlight">
+                <td>2. LIVE INR PAYMENTS</td>
+                <td>IN-DEMO-001 (Rahul Sharma)</td>
+                <td>₹2,500.00 SETTLED</td>
+                <td>Risk 15 (Low)</td>
+                <td>UPI / Karnataka | Reliance Retail | Razorpay</td>
+              </tr>
+              <tr>
+                <td>2. LIVE INR PAYMENTS</td>
+                <td>IN-RISK-0335E0 (Rohan Mehta)</td>
+                <td>₹12,500.00 FAILED</td>
+                <td>Risk 92 (High)</td>
+                <td>UPI / Maharashtra | Reliance Retail [BLOCKED]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Scene 5: Power BI DirectQuery + End Card (14.1s - 18.0s) -->
+      <section id="scene-pbi" class="scene clip" data-start="14.1" data-duration="3.9" data-track-index="4">
+        <div class="story-copy" style="text-align:center; margin-bottom: 26px;">
+          <div class="step-pill">T + 10.0s · Power BI DirectQuery (PT10S APR)</div>
+          <h2>Power BI updates automatically — zero manual refresh</h2>
+        </div>
+        <div id="pbi-kpis" class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-title">Total Transactions</div>
+            <div class="kpi-num">19</div>
+            <div class="kpi-delta">+1 live txn</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Total Payment Volume</div>
+            <div class="kpi-num">₹2.06 L</div>
+            <div class="kpi-delta">+₹2,500.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Latest Payment Ref</div>
+            <div class="kpi-num" style="font-size:32px; color:#60a5fa;">IN-DEMO-001</div>
+            <div class="kpi-delta">SETTLED</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">SQL Audit Mode</div>
+            <div class="kpi-num" style="font-size:32px; color:#34d399;">PT10S APR</div>
+            <div class="kpi-delta">DirectQuery Live</div>
+          </div>
+        </div>
+        <div class="end-stack">
+          <div class="stack-pill">FastAPI :8600</div>
+          <div class="stack-pill">SQL Server FinTechOpsDB</div>
+          <div class="stack-pill">DBeaver 5s Monitor</div>
+          <div class="stack-pill">Power BI PBIP</div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: Hook (0.0 -> 3.2)
+      tl.fromTo("#scene-hook", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
+      tl.fromTo("#hook-title", { filter: "blur(8px)" }, { filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 0);
+      tl.to("#scene-hook", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 2.75);
+
+      // Scene 2: Checkout (3.0 -> 7.0)
+      tl.fromTo("#scene-checkout", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.0);
+      tl.fromTo("#pay-cta", { scale: 0.96 }, { scale: 1.02, duration: 0.35, yoyo: true, repeat: 1, ease: "power2.inOut" }, 4.6);
+      tl.to("#scene-checkout", { opacity: 0, x: -36, duration: 0.35, ease: "power2.in" }, 6.55);
+
+      // Scene 3: SQL Server (6.8 -> 10.8)
+      tl.fromTo("#scene-sql", { opacity: 0, x: 36 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 6.8);
+      tl.to("#scene-sql", { opacity: 0, y: -24, duration: 0.35, ease: "power2.in" }, 10.35);
+
+      // Scene 4: DBeaver (10.6 -> 14.3)
+      tl.fromTo("#scene-dbeaver", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.6);
+      tl.to("#scene-dbeaver", { opacity: 0, y: -24, duration: 0.35, ease: "power2.in" }, 13.85);
+
+      // Scene 5: Power BI + End Card (14.1 -> 18.0)
+      tl.fromTo("#scene-pbi", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 14.1);
+      tl.fromTo(".kpi-box", { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.4, ease: "power2.out" }, 14.3);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
