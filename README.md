@@ -11,7 +11,7 @@
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-32%20tests-brightgreen?logo=pytest&logoColor=white)
 
-<img src="docs/assets/animated-presentation.gif" alt="FinPay animated presentation — one UPI tap, live everywhere (looping)" width="860" />
+<img src="docs/assets/animated-presentation.webp" alt="FinPay animated presentation — one UPI tap, live everywhere (looping)" width="860" />
 
 *43 s looping 3D walkthrough · [open the interactive presentation](Animated%20Presentation.html)*
 
@@ -153,11 +153,11 @@ FinPay-Indian-Payment-Analytics/
 │   ├── init_database.py         # Apply SQL 01–05 + 09 (idempotent); --all adds 06–08
 │   ├── build_finpay_pbip.py     # Regenerate the PBIP report/model/assets
 │   ├── validate_finpay_pbip.py  # Static + schema validation (0 errors expected)
-│   ├── render_presentation_preview.py  # HTML → looping GIF banner (docs/assets)
+│   ├── render_presentation_preview.py  # HTML → looping WebP banner (docs/assets)
 │   └── pbip/                    # Generator modules (theme, components, pages, TMDL, SVG)
 ├── tests/                       # pytest: API, DB/DirectQuery, PBIP, regressions, init
 ├── documentation/FinPay_Project_Report.md   # Report + 8-step viva guide
-├── docs/assets/                 # README previews (GIFs, Power BI pages, simulator, Archify)
+├── docs/assets/                 # README previews (WebP banner, Power BI GIF + pages, simulator, Archify)
 ├── Animated Presentation.html   # Interactive 3D (Three.js) looping payment walkthrough
 ├── .archify/                    # Interactive Archify diagrams (architecture + sequence)
 ├── cinematic_demo*/             # HyperFrames demo videos (MP4)
@@ -498,7 +498,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 | `scripts/init_database.py` | Applies `database/01–05` + `09` in order (idempotent); `--all` adds `06–08`; `--dry-run` lists batches |
 | `scripts/build_finpay_pbip.py` | Deterministically rebuilds `powerbi/FinPay_Dashboard.*` (pages, TMDL, theme, SVG assets) |
 | `scripts/validate_finpay_pbip.py` | Validates DirectQuery model, pages, APR, theme, navigations and bindings |
-| `scripts/render_presentation_preview.py` | Drives the unmodified `Animated Presentation.html` (hero screen → 8 scenes) in headless Chrome and writes the looping `docs/assets/animated-presentation.gif` banner (dev deps: `pillow`, `websocket-client`) |
+| `scripts/render_presentation_preview.py` | Drives the unmodified `Animated Presentation.html` (hero → 8 scenes) in headless Chrome, records the canvas with MediaRecorder and writes the smooth, full-colour `docs/assets/animated-presentation.webp` banner via ffmpeg (deps: `websocket-client`, ffmpeg) |
 | `start_finpay.ps1` | Checks SQL Server container health, starts FastAPI on `:8600`, prints URLs |
 | `open_all.ps1` / `open_all.cmd` | Full launcher: boots Docker → FastAPI → deploys DBeaver tabs/ERD → opens DBeaver, Simulator, Power BI |
 | `restore_dbeaver_layout.ps1` | Restores saved DBeaver cockpit layout (rewriting user paths) and deploys `database/dbeaver/*.sql` + ERD |
@@ -531,7 +531,7 @@ Tests that need the live database are marked `requires_db`; tests that need the 
 | Asset | Location |
 | :--- | :--- |
 | **Project report & 8-step viva guide** | [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md) |
-| **Animated 3D presentation** (interactive HTML — press START, then auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
+| **Animated 3D presentation** (interactive HTML — press START, then auto-loops) | `Animated Presentation.html` · looping WebP banner: `docs/assets/animated-presentation.webp` |
 | **Power BI dashboard** (live captures) | `docs/assets/powerbi-{overview,transactions,merchants,risk,dbops}.png` · cycling GIF: `docs/assets/powerbi-dashboard.gif` |
 | **Archify architecture diagram** (interactive HTML) | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) |
 | **Archify payment-journey sequence** (interactive HTML) | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) |

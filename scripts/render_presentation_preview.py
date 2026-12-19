@@ -1,20 +1,21 @@
-"""Render Animated Presentation.html into a looping GIF banner for the README.
+"""Render Animated Presentation.html into a looping animated-WebP README banner.
 
 Drives the unmodified presentation in headless Chrome via the DevTools Protocol:
-optionally holds its opening hero screen, starts the presentation, disables its
-internal autoplay, switches scenes with `window.GO(i)` on a fixed schedule,
-records a screencast, resamples to a constant frame rate and writes
-docs/assets/animated-presentation.gif (optionally with FinPay title/outro cards).
+holds its opening hero screen, presses its Start button, disables its internal
+autoplay (runtime only), switches scenes with `window.GO(i)` on a fixed schedule
+and records the WebGL canvas with canvas.captureStream() + MediaRecorder.
+ffmpeg then transcodes the recording to a smooth, full-colour animated WebP
+(no 256-colour GIF palette, no dropped-frame stutter).
 
-The source HTML is never edited: all control happens through runtime JavaScript.
+The source HTML is never edited.
 
-Optional dev dependencies (not required by the app):
-    pip install pillow websocket-client
+Requirements:
+    pip install websocket-client
+    ffmpeg on PATH (libwebp_anim encoder)
 
 Usage:
     .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py
-    .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py --cache-dir .tmp_frames
-    .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py --from-cache .tmp_frames --fps 5
+    .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py --from-webm capture.webm --fps 12
 """
 
 from __future__ import annotations
@@ -22,9 +23,10 @@ from __future__ import annotations
 import argparse
 import base64
 import functools
+import glob
 import http.server
-import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -34,113 +36,32 @@ import urllib.request
 from pathlib import Path
 
 import websocket
-from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML_NAME = "Animated Presentation.html"
-DEFAULT_OUT = ROOT / "docs" / "assets" / "animated-presentation.gif"
+DEFAULT_OUT = ROOT / "docs" / "assets" / "animated-presentation.webp"
 CHROME_CANDIDATES = (
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
 )
-FONT_BOLD = r"C:\Windows\Fonts\segoeuib.ttf"
-FONT_SEMIBOLD = r"C:\Windows\Fonts\seguisb.ttf"
-FONT_REGULAR = r"C:\Windows\Fonts\segoeui.ttf"
-FONT_MONO_BOLD = r"C:\Windows\Fonts\consolab.ttf"
-FONT_MONO = r"C:\Windows\Fonts\consola.ttf"
 # Story scenes (0-based indexes into the presentation's H array):
 # Hook -> FastAPI -> SQL INSERT -> Bank/NPCI -> SQL UPDATE -> DBeaver -> Power BI -> Journey
 DEFAULT_SCENES = "0,1,3,4,5,6,7,8"
 
 
-def _font(path: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    try:
-        return ImageFont.truetype(path, size)
-    except Exception:
-        return ImageFont.load_default()
-
-
-def _dot_grid(draw: ImageDraw.ImageDraw, width: int, height: int, color: tuple[int, int, int], step: int = 22) -> None:
-    for y in range(11, height, step):
-        for x in range(11, width, step):
-            draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=color)
-
-
-def _pill(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, font, fill, outline, color, pad=(12, 6)) -> int:
-    """Draw a tag pill with a tiny hard shadow; returns its bottom y."""
-    x, y = xy
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    w, h = tw + pad[0] * 2, th + pad[1] * 2 + 2
-    draw.rounded_rectangle((x + 3, y + 3, x + w + 3, y + h + 3), radius=h // 2, fill=(203, 213, 225) if fill != (30, 41, 59) else (2, 6, 23))
-    draw.rounded_rectangle((x, y, x + w, y + h), radius=h // 2, fill=fill, outline=outline, width=2)
-    draw.text((x + pad[0], y + pad[1] - 1), text, font=font, fill=color)
-    return y + h
-
-
-def make_intro_card(width: int = 800, height: int = 450) -> Image.Image:
-    img = Image.new("RGB", (width, height), (248, 250, 252))
-    d = ImageDraw.Draw(img)
-    _dot_grid(d, width, height, (203, 213, 225), step=24)
-    pill_f = _font(FONT_MONO_BOLD, 11)
-    _pill(d, (48, 42), "FINPAY · INDIAN DIGITAL PAYMENT ANALYTICS", pill_f, (219, 234, 254), (15, 23, 42), (29, 78, 216))
-
-    h1 = _font(FONT_BOLD, 44)
-    d.text((48, 88), "One UPI tap.", font=h1, fill=(15, 23, 42))
-    d.text((48, 140), "Live everywhere.", font=h1, fill=(37, 99, 235))
-
-    body = _font(FONT_REGULAR, 14)
-    d.text((48, 208), "Follow Rahul Sharma's ₹2,500 UPI payment from checkout through", font=body, fill=(71, 85, 105))
-    d.text((48, 228), "FastAPI, SQL Server 2022, DBeaver and Power BI.", font=body, fill=(71, 85, 105))
-
-    cards = (
-        ("01 · SIMULATOR", "FastAPI :8600", (37, 99, 235), (219, 234, 254)),
-        ("02 · SQL SERVER", "FinTechOpsDB · india", (194, 65, 12), (254, 243, 199)),
-        ("03 · DBEAVER", "5s Live Monitor", (109, 40, 217), (237, 233, 254)),
-        ("04 · POWER BI", "DirectQuery · PT10S", (22, 163, 74), (220, 252, 231)),
-    )
-    card_w, card_h, gap, x0, y0 = 168, 86, 12, 48, 286
-    badge_f = _font(FONT_MONO_BOLD, 10)
-    cap_f = _font(FONT_SEMIBOLD, 12)
-    for idx, (badge, caption, color, tint) in enumerate(cards):
-        x = x0 + idx * (card_w + gap)
-        d.rounded_rectangle((x + 4, y0 + 4, x + card_w + 4, y0 + card_h + 4), radius=12, fill=(203, 213, 225))
-        d.rounded_rectangle((x, y0, x + card_w, y0 + card_h), radius=12, fill=(255, 255, 255), outline=(15, 23, 42), width=2)
-        d.rounded_rectangle((x + 14, y0 + 16, x + card_w - 14, y0 + 42), radius=14, fill=tint)
-        bb = d.textbbox((0, 0), badge, font=badge_f)
-        d.text((x + (card_w - (bb[2] - bb[0])) / 2, y0 + 23), badge, font=badge_f, fill=color)
-        cb = d.textbbox((0, 0), caption, font=cap_f)
-        d.text((x + (card_w - (cb[2] - cb[0])) / 2, y0 + 54), caption, font=cap_f, fill=(15, 23, 42))
-    return img
-
-
-def make_outro_card(width: int = 800, height: int = 450) -> Image.Image:
-    img = Image.new("RGB", (width, height), (15, 23, 42))
-    d = ImageDraw.Draw(img)
-    _dot_grid(d, width, height, (30, 41, 59), step=24)
-    pill_f = _font(FONT_MONO_BOLD, 11)
-    _pill(d, (48, 54), "FINPAY · INDIAN DIGITAL PAYMENT ANALYTICS", pill_f, (30, 41, 59), (59, 130, 246), (147, 197, 253))
-
-    h1 = _font(FONT_BOLD, 40)
-    d.text((48, 110), "One payment. Four layers.", font=h1, fill=(241, 245, 249))
-    d.text((48, 158), "Complete visibility.", font=h1, fill=(96, 165, 250))
-
-    chips = ("6 tables · 6 views · 2 procs", "5 DirectQuery pages · PT10S", "₹ INR end-to-end")
-    chip_f = _font(FONT_SEMIBOLD, 12)
-    x = 48
-    for label in chips:
-        bb = d.textbbox((0, 0), label, font=chip_f)
-        w = (bb[2] - bb[0]) + 26
-        d.rounded_rectangle((x, 236, x + w, 268), radius=16, fill=(30, 41, 59), outline=(59, 130, 246), width=1)
-        d.text((x + 13, 244), label, font=chip_f, fill=(219, 234, 254))
-        x += w + 10
-
-    sub = _font(FONT_REGULAR, 14)
-    d.text((48, 306), "SQL Server 2022 · FastAPI · DBeaver · Power BI · 32 pytest tests", font=sub, fill=(148, 163, 184))
-    mono = _font(FONT_MONO, 12)
-    d.text((48, 374), "github.com/SyedAynan/FinPay-Indian-Payment-Analytics", font=mono, fill=(96, 165, 250))
-    d.line((48, 356, width - 48, 356), fill=(30, 41, 59), width=2)
-    return img
+def find_ffmpeg() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    local = os.environ.get("LOCALAPPDATA", r"C:\Users\Default\AppData\Local")
+    pattern = os.path.join(local, "Microsoft", "WinGet", "Packages", "Gyan.FFmpeg*", "**", "bin", "ffmpeg.exe")
+    matches = glob.glob(pattern, recursive=True)
+    if matches:
+        return matches[0]
+    for candidate in (r"C:\ffmpeg\bin\ffmpeg.exe", r"C:\Program Files\ffmpeg\bin\ffmpeg.exe"):
+        if Path(candidate).is_file():
+            return candidate
+    raise SystemExit("ffmpeg not found; install it or add it to PATH.")
 
 
 def start_static_server() -> tuple[http.server.ThreadingHTTPServer, int]:
@@ -202,24 +123,61 @@ class CDP:
                     raise RuntimeError(f"{method} failed: {msg['error']}")
                 return msg.get("result")
 
-    def eval(self, expression: str, session_id: str | None = None):
-        res = self.call("Runtime.evaluate", {"expression": expression, "returnByValue": True}, session_id)
+    def eval(self, expression: str, session_id: str | None = None, await_promise: bool = False):
+        params = {"expression": expression, "returnByValue": True}
+        if await_promise:
+            params["awaitPromise"] = True
+        res = self.call("Runtime.evaluate", params, session_id)
+        if "exceptionDetails" in res.get("result", {}):
+            raise RuntimeError(f"page eval failed: {res['result']['exceptionDetails']}")
         return res.get("result", {}).get("value")
 
 
-def record_frames(
+START_RECORDER_JS = """(function(){
+  var cv = document.querySelector('canvas');
+  if (!cv) return 'no-canvas';
+  var rec = { out: [], chain: Promise.resolve(), stopped: false };
+  window.__rec = rec;
+  var stream = cv.captureStream(30);
+  var types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  var mime = '';
+  for (var i = 0; i < types.length; i++) { if (MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; } }
+  var mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+  mr.ondataavailable = function(e){
+    if (!e.data || !e.data.size) return;
+    rec.chain = rec.chain.then(function(){
+      return new Promise(function(res){
+        var fr = new FileReader();
+        fr.onload = function(){ rec.out.push(String(fr.result).split(',')[1]); res(); };
+        fr.readAsDataURL(e.data);
+      });
+    });
+  };
+  mr.onstop = function(){ rec.stopped = true; };
+  mr.start(1000);
+  rec.mr = mr;
+  return mime;
+})()"""
+
+
+def drain_chunks(cdp: CDP, session: str, data: bytearray) -> None:
+    chunks = cdp.eval(
+        "window.__rec.chain.then(function(){ var a = window.__rec.out; window.__rec.out = []; return a; })",
+        session,
+        await_promise=True,
+    )
+    for b64 in chunks or []:
+        data.extend(base64.b64decode(b64))
+
+
+def record_video(
     html_url: str,
     scenes: list[int],
     scene_seconds: float,
     warmup: float,
     hero_ms: int,
-    fps: int,
-) -> list[tuple[float, bytes]]:
-    """Drive the unmodified presentation through CDP and capture frames at a fixed rate.
-
-    Frames are taken with Page.captureScreenshot at `fps` instead of screencast, because
-    Chrome's screencast stops emitting frames after heavier WebGL scenes.
-    """
+) -> bytes:
+    """Drive the unmodified presentation through CDP and record the canvas as WebM."""
     chrome = find_chrome()
     profile = tempfile.mkdtemp(prefix="finpay-ap-chrome-")
     port = 9333
@@ -266,8 +224,12 @@ def record_frames(
         time.sleep(warmup)
 
         has_hero = bool(cdp.eval("!!document.getElementById('b_go')", session))
+        mime = cdp.eval(START_RECORDER_JS, session)
+        if mime in (None, "", "no-canvas"):
+            raise SystemExit(f"Could not start MediaRecorder on canvas: {mime}")
+        print(f"Recording canvas via MediaRecorder ({mime})...")
 
-        frames: list[tuple[float, bytes]] = []
+        data = bytearray()
         t0 = time.time()
         hero_end = t0 + hero_ms / 1000.0 if has_hero else t0
         schedule: list[tuple[float, int]] = [
@@ -276,14 +238,11 @@ def record_frames(
         end_at = hero_end + len(scenes) * scene_seconds
         started_presentation = not has_hero
         current_scene = scenes[0] if has_hero else None
-        next_tick = 0
-        frame_dt = 1.0 / fps
+        next_drain = t0 + 1.5
 
         while True:
             now = time.time()
             if has_hero and not started_presentation and now >= hero_end:
-                # Press the presentation's own Start button, then switch its internal autoplay off
-                # so the recorder owns scene timing (runtime only; the HTML file is untouched).
                 cdp.eval(
                     "(function(){var g=document.getElementById('b_go');if(g)g.click();"
                     "setTimeout(function(){var a=document.getElementById('b_a');"
@@ -307,18 +266,22 @@ def record_frames(
 
             if now >= end_at:
                 break
+            if now >= next_drain:
+                drain_chunks(cdp, session, data)
+                next_drain = now + 1.5
+            time.sleep(min(0.05, max(0.0, end_at - now)))
 
-            tick_due = t0 + next_tick * frame_dt
-            if now >= tick_due:
-                shot = cdp.call("Page.captureScreenshot", {"format": "jpeg", "quality": 90}, session)
-                if shot and shot.get("data"):
-                    frames.append((time.time() - t0, base64.b64decode(shot["data"])))
-                next_tick += 1
-            else:
-                time.sleep(min(0.01, max(0.0, tick_due - now)))
-
-        print(f"Captured {len(frames)} frames at up to {fps} fps; timeline: {timings}")
-        return frames
+        # stop MediaRecorder, wait for the final blob chunks, then drain the rest
+        cdp.eval(
+            "new Promise(function(res){ window.__rec.mr.onstop = function(){ window.__rec.stopped = true; res(true); }; "
+            "window.__rec.mr.stop(); })",
+            session,
+            await_promise=True,
+        )
+        time.sleep(0.3)
+        drain_chunks(cdp, session, data)
+        print(f"Recorded {len(data) / 1024 / 1024:.1f} MB WebM; timeline: {timings}")
+        return bytes(data)
     finally:
         proc.terminate()
         try:
@@ -328,86 +291,32 @@ def record_frames(
         shutil.rmtree(profile, ignore_errors=True)
 
 
-def save_cache(frames: list[tuple[float, bytes]], cache_dir: Path) -> None:
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    times = []
-    for idx, (t, data) in enumerate(frames):
-        name = f"frame_{idx:04d}.jpg"
-        (cache_dir / name).write_bytes(data)
-        times.append([t, name])
-    (cache_dir / "times.json").write_text(json.dumps(times), encoding="utf-8")
-    print(f"Cached {len(frames)} frames in {cache_dir}")
-
-
-def load_cache(cache_dir: Path) -> list[tuple[float, bytes]]:
-    times = json.loads((cache_dir / "times.json").read_text(encoding="utf-8"))
-    return [(float(t), (cache_dir / name).read_bytes()) for t, name in times]
-
-
-def resample(frames: list[tuple[float, bytes]], fps: int, width: int, height: int) -> list[Image.Image]:
-    total = frames[-1][0]
-    step = 1.0 / fps
-    ticks = [i * step for i in range(int(total / step) + 1)]
-    out: list[Image.Image] = []
-    for tick in ticks:
-        best = min(frames, key=lambda f: abs(f[0] - tick))
-        img = Image.open(io.BytesIO(best[1])).convert("RGB")
-        if img.size != (width, height):
-            img = img.resize((width, height), Image.Resampling.LANCZOS)
-        out.append(img)
-    return out
-
-
-def build_gif(
-    frames: list[tuple[float, bytes]],
-    out_path: Path,
-    fps: int,
-    width: int,
-    height: int,
-    colors: int,
-    cards: bool,
-    intro_ms: int,
-    outro_ms: int,
-    disposal: int,
-) -> None:
-    picked = resample(frames, fps, width, height)
-    intro = make_intro_card(width, height) if cards else None
-    outro = make_outro_card(width, height) if cards else None
-
-    # One shared palette built from a montage of sampled scene frames (+ cards).
-    sample_step = max(1, len(picked) // 12)
-    samples = picked[::sample_step][:12]
-    tile_w, tile_h = 200, 112
-    montage = Image.new("RGB", (tile_w * 4, tile_h * 3), (248, 250, 252))
-    for idx, img in enumerate(samples):
-        montage.paste(img.resize((tile_w, tile_h), Image.Resampling.LANCZOS), ((idx % 4) * tile_w, (idx // 4) * tile_h))
-    if intro is not None and outro is not None:
-        montage.paste(intro.resize((tile_w, tile_h), Image.Resampling.LANCZOS), (0, 0))
-        montage.paste(outro.resize((tile_w, tile_h), Image.Resampling.LANCZOS), (tile_w, 0))
-    palette_img = montage.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-
-    def quant(img: Image.Image) -> Image.Image:
-        return img.quantize(palette=palette_img, dither=Image.Dither.NONE)
-
-    frame_ms = int(round(1000 / fps))
-    out_frames = [quant(img) for img in picked]
-    durations = [frame_ms] * len(out_frames)
-    if intro is not None and outro is not None:
-        out_frames = [quant(intro)] + out_frames + [quant(outro)]
-        durations = [intro_ms] + durations + [outro_ms]
-
+def encode_webp(webm_path: Path, out_path: Path, width: int, height: int, fps: int, quality: int) -> None:
+    ffmpeg = find_ffmpeg()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_frames[0].save(
-        out_path,
-        save_all=True,
-        append_images=out_frames[1:],
-        duration=durations,
-        loop=0,
-        optimize=True,
-        disposal=disposal,
-    )
-    total_s = sum(durations) / 1000
-    print(f"Loop: {len(out_frames)} frames, {fps} fps, {total_s:.1f}s, disposal={disposal}")
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(webm_path),
+        "-c:v",
+        "libwebp",
+        "-loop",
+        "0",
+        "-q:v",
+        str(quality),
+        "-vf",
+        f"fps={fps},scale={width}:{height}:flags=lanczos",
+        "-preset",
+        "picture",
+        str(out_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise SystemExit(f"ffmpeg failed ({res.returncode}): {res.stderr.strip()[:600]}")
 
 
 def main() -> int:
@@ -416,22 +325,19 @@ def main() -> int:
     parser.add_argument("--scene-seconds", type=float, default=5.0)
     parser.add_argument("--warmup", type=float, default=1.2)
     parser.add_argument("--hero-ms", type=int, default=2500, help="hold the presentation's own hero screen for N ms (0 = skip)")
-    parser.add_argument("--fps", type=int, default=5)
-    parser.add_argument("--width", type=int, default=720)
-    parser.add_argument("--height", type=int, default=405)
-    parser.add_argument("--colors", type=int, default=40)
-    parser.add_argument("--cards", action="store_true", help="wrap the loop in FinPay intro/outro cards")
-    parser.add_argument("--intro-ms", type=int, default=2500)
-    parser.add_argument("--outro-ms", type=int, default=2500)
-    parser.add_argument("--disposal", type=int, default=1, choices=(1, 2))
+    parser.add_argument("--fps", type=int, default=10, help="WebP playback frame rate")
+    parser.add_argument("--width", type=int, default=800)
+    parser.add_argument("--height", type=int, default=450)
+    parser.add_argument("--quality", type=int, default=72, help="WebP q (0-100)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--cache-dir", type=Path, default=None, help="save raw recorded frames for later --from-cache runs")
-    parser.add_argument("--from-cache", type=Path, default=None, help="reuse raw frames recorded earlier")
+    parser.add_argument("--keep-webm", type=Path, default=None, help="also save the intermediate WebM recording")
+    parser.add_argument("--from-webm", type=Path, default=None, help="re-encode an existing recording instead of re-recording")
     args = parser.parse_args()
     args.out = args.out if args.out.is_absolute() else (ROOT / args.out)
 
-    if args.from_cache is not None:
-        frames = load_cache(args.from_cache)
+    if args.from_webm is not None:
+        webm_path = args.from_webm
+        temp_dir = None
     else:
         html_path = ROOT / HTML_NAME
         if not html_path.is_file():
@@ -440,28 +346,22 @@ def main() -> int:
         server, port = start_static_server()
         try:
             url = f"http://127.0.0.1:{port}/{HTML_NAME.replace(' ', '%20')}"
-            frames = record_frames(url, scenes, args.scene_seconds, args.warmup, args.hero_ms, args.fps)
+            webm_bytes = record_video(url, scenes, args.scene_seconds, args.warmup, args.hero_ms)
         finally:
             server.shutdown()
-        if args.cache_dir is not None:
-            save_cache(frames, args.cache_dir)
-    if not frames:
-        raise SystemExit("No frames were captured.")
+        temp_dir = tempfile.mkdtemp(prefix="finpay-webm-")
+        webm_path = args.keep_webm if args.keep_webm is not None else Path(temp_dir) / "capture.webm"
+        webm_path.parent.mkdir(parents=True, exist_ok=True)
+        webm_path.write_bytes(webm_bytes)
 
-    build_gif(
-        frames,
-        args.out,
-        args.fps,
-        args.width,
-        args.height,
-        args.colors,
-        cards=args.cards,
-        intro_ms=args.intro_ms,
-        outro_ms=args.outro_ms,
-        disposal=args.disposal,
-    )
+    try:
+        encode_webp(webm_path, args.out, args.width, args.height, args.fps, args.quality)
+    finally:
+        if temp_dir is not None:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
     size_kb = args.out.stat().st_size / 1024
-    print(f"Wrote {args.out.relative_to(ROOT)} ({size_kb:.0f} KB, {args.width}x{args.height})")
+    print(f"Wrote {args.out.relative_to(ROOT)} ({size_kb:.0f} KB, {args.width}x{args.height}, {args.fps} fps, q={args.quality})")
     return 0
 
 
