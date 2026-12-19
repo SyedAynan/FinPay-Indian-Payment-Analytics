@@ -15,7 +15,7 @@
 
 *45 s looping 3D walkthrough · [open the interactive presentation](Animated%20Presentation.html)*
 
-[Overview](#1-overview) · [Architecture](#3-architecture) · [Quick Start](#8-quick-start) · [Demo Walkthrough](#9-classroom-demo--viva-walkthrough) · [API](#11-api-reference) · [Power BI](#12-power-bi-dashboard) · [Tests](#15-tests)
+[Overview](#1-overview) · [Screenshots](#3-screenshots) · [Architecture](#4-architecture) · [Quick Start](#8-quick-start) · [Demo Walkthrough](#9-classroom-demo--viva-walkthrough) · [API](#11-api-reference) · [Power BI](#12-power-bi-dashboard) · [Tests](#15-tests)
 
 </div>
 
@@ -23,25 +23,10 @@
 
 ## Table of Contents
 
-1. [Overview](#1-overview)
-2. [At a Glance](#2-at-a-glance)
-3. [Architecture](#3-architecture)
-4. [Screenshots](#4-screenshots)
-5. [Tech Stack](#5-tech-stack)
-6. [Repository Layout](#6-repository-layout)
-7. [First-Time Setup](#7-first-time-setup)
-8. [Quick Start](#8-quick-start)
-9. [Classroom Demo / Viva Walkthrough](#9-classroom-demo--viva-walkthrough)
-10. [Database Design](#10-database-design)
-11. [API Reference](#11-api-reference)
-12. [Power BI Dashboard](#12-power-bi-dashboard)
-13. [Payment Simulator](#13-payment-simulator)
-14. [Automation Scripts](#14-automation-scripts)
-15. [Tests](#15-tests)
-16. [Diagrams, Videos & Report](#16-diagrams-videos--report)
-17. [Troubleshooting](#17-troubleshooting)
-18. [FAQ](#18-faq)
-19. [Notes](#19-notes)
+- **Get started:** [Overview](#1-overview) · [At a Glance](#2-at-a-glance) · [Screenshots](#3-screenshots) · [Architecture](#4-architecture) · [Tech Stack](#5-tech-stack) · [Repository Layout](#6-repository-layout)
+- **Run it:** [First-Time Setup](#7-first-time-setup) · [Quick Start](#8-quick-start) · [Command Cheat-Sheet](#81-command-cheat-sheet) · [Demo Walkthrough](#9-classroom-demo--viva-walkthrough)
+- **Reference:** [Database Design](#10-database-design) · [API Reference](#11-api-reference) · [Power BI Dashboard](#12-power-bi-dashboard) · [Payment Simulator](#13-payment-simulator)
+- **Quality & extras:** [Automation Scripts](#14-automation-scripts) · [Tests](#15-tests) · [Diagrams, Videos & Report](#16-diagrams-videos--report) · [Troubleshooting](#17-troubleshooting) · [FAQ](#18-faq) · [Notes](#19-notes)
 
 ---
 
@@ -86,7 +71,21 @@
 
 ---
 
-## 3. Architecture
+## 3. Screenshots
+
+| Payment Simulator — live KPIs & payments | Power BI Dashboard — live Overview page |
+| :---: | :---: |
+| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="450" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="450" /> |
+
+| Architecture — Archify diagram | Payment Journey — Archify sequence diagram |
+| :---: | :---: |
+| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" /> |
+
+*Dashboard screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two Archify PNGs are static previews of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
+
+---
+
+## 4. Architecture
 
 ```mermaid
 flowchart LR
@@ -104,20 +103,6 @@ Two interactive, explorable **Archify** diagrams ship with the project — open 
 | :--- | :--- | :--- |
 | **System Architecture** | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) | Components, the Docker/DB boundary, DBeaver & Power BI read paths |
 | **Payment Journey (sequence)** | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) | Message-by-message trace from Rahul's tap to the 5 s / 10 s dashboards |
-
----
-
-## 4. Screenshots
-
-| Payment Simulator — live KPIs & payments | Power BI Dashboard — live Overview page |
-| :---: | :---: |
-| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="450" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="450" /> |
-
-| Architecture — Archify diagram | Payment Journey — Archify sequence diagram |
-| :---: | :---: |
-| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" /> |
-
-*Dashboard screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`); see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages. The two Archify PNGs are static previews — open the HTML files in [§3 Architecture](#3-architecture) for the interactive versions.*
 
 ---
 
@@ -155,31 +140,31 @@ FinPay-Indian-Payment-Analytics/
 │   ├── 06_crud_and_analytics_demo.sql
 │   ├── 07_classroom_demo_rahul.sql
 │   ├── 08_dbeaver_live_monitor.sql
-│   ├── 09_add_risk_and_failure_fields.sql   # idempotent risk/failure migration + latest views/procs
-│   ├── dbeaver/                 # 01 Live Monitor · 02 CRUD & Plans · 03 Classroom Demo tabs
+│   ├── 09_add_risk_and_failure_fields.sql   # idempotent risk/failure migration
+│   ├── dbeaver/                 # 01 Live Monitor · 02 CRUD & Plans · 03 Classroom Demo
 │   ├── layout_backup/workbench.xmi
 │   └── FinPay_India_Schema.erd
 ├── powerbi/
 │   ├── FinPay_Dashboard.pbip    # Open this in Power BI Desktop
-│   ├── FinPay_Dashboard.Report/ # 5 pages (Overview, Transactions, Merchant & Regional, Risk, Database Ops)
-│   ├── FinPay_Dashboard.SemanticModel/  # DirectQuery TMDL model + _Measures (91 DAX measures)
+│   ├── FinPay_Dashboard.Report/ # 5 report pages
+│   ├── FinPay_Dashboard.SemanticModel/  # DirectQuery TMDL model + _Measures (91 DAX)
 │   └── dax_measures.txt
 ├── scripts/
-│   ├── init_database.py         # Apply SQL scripts 01–05 + 09 (idempotent); --all adds 06–08
+│   ├── init_database.py         # Apply SQL 01–05 + 09 (idempotent); --all adds 06–08
 │   ├── build_finpay_pbip.py     # Regenerate the PBIP report/model/assets
 │   ├── validate_finpay_pbip.py  # Static + schema validation (0 errors expected)
-│   ├── render_presentation_preview.py  # Re-render Animated Presentation.html → looping GIF banner
-│   └── pbip/                    # Generator modules (theme, components, pages, TMDL, SVG assets)
-├── tests/                       # pytest suite: API, DB/DirectQuery, PBIP, regressions, init script
+│   ├── render_presentation_preview.py  # HTML → looping GIF banner (docs/assets)
+│   └── pbip/                    # Generator modules (theme, components, pages, TMDL, SVG)
+├── tests/                       # pytest: API, DB/DirectQuery, PBIP, regressions, init
 ├── documentation/FinPay_Project_Report.md   # Report + 8-step viva guide
-├── docs/assets/                 # README previews: looping presentation GIF, Power BI dashboard GIF + 5 page PNGs, simulator, Archify PNGs
-├── Animated Presentation.html   # Interactive 3D (Three.js) looping walkthrough of the payment journey
+├── docs/assets/                 # README previews (GIFs, Power BI pages, simulator, Archify)
+├── Animated Presentation.html   # Interactive 3D (Three.js) looping payment walkthrough
 ├── .archify/                    # Interactive Archify diagrams (architecture + sequence)
 ├── cinematic_demo*/             # HyperFrames demo videos (MP4)
 ├── finpay_showcase_deck/        # HyperFrames HTML showcase deck (slideshow)
-├── open_all.ps1 / open_all.cmd  # Boot everything: Docker → API → DBeaver tabs → Simulator → Power BI
-├── start_finpay.ps1             # Lightweight launcher (checks SQL Server, starts FastAPI)
-├── restore_dbeaver_layout.ps1   # Restore cockpit layout + deploy scripts/ERD into DBeaver workspace
+├── open_all.ps1 / open_all.cmd  # Boot Docker → API → DBeaver tabs → Simulator → Power BI
+├── start_finpay.ps1             # Checks SQL Server health, starts FastAPI on :8600
+├── restore_dbeaver_layout.ps1   # Restore cockpit layout + deploy scripts/ERD
 ├── requirements.txt
 ├── .env.example                 # Template for .env (never commit .env)
 └── README.md
@@ -443,27 +428,17 @@ Open **`powerbi/FinPay_Dashboard.pbip`** in Power BI Desktop.
 
 </div>
 
-### 12.1 Report Pages
+### 12.1 Report Pages & Live Screenshots
 
-| Page | Focus |
-| :--- | :--- |
-| **Overview** | Headline KPIs (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed), period slicer (7D/30D/90D), method mix, state map, insights |
-| **Transactions Analytics** | Volume/txn trends, status mix, average ticket, processing fees, net settlement, growth deltas |
-| **Merchant & Regional Analytics** | Merchant leaderboard, state/zone performance, share analysis |
-| **Payment Risk & Failure Analysis** | Risk bands, risky rate, blocked transactions, failure reasons, approval/failure rate deltas |
-| **Database Ops** | Live `finpay_india` SQL audit log, INSERT/UPDATE/DELETE counters, latest op, last refreshed |
+| Page | What it shows | Live screenshot (click to enlarge) |
+| :--- | :--- | :---: |
+| **Overview** | Headline KPIs (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed), period slicer (7D/30D/90D), method mix, state map, insights | [<img src="docs/assets/powerbi-overview.png" alt="Power BI Overview page" width="300" />](docs/assets/powerbi-overview.png) |
+| **Transactions Analytics** | Volume/txn trends, status mix, average ticket, processing fees, net settlement, growth deltas | [<img src="docs/assets/powerbi-transactions.png" alt="Power BI Transactions Analytics page" width="300" />](docs/assets/powerbi-transactions.png) |
+| **Merchant & Regional Analytics** | Merchant leaderboard, state/zone performance, share analysis | [<img src="docs/assets/powerbi-merchants.png" alt="Power BI Merchant & Regional Analytics page" width="300" />](docs/assets/powerbi-merchants.png) |
+| **Payment Risk & Failure Analysis** | Risk bands, risky rate, blocked transactions, failure reasons, approval/failure rate deltas | [<img src="docs/assets/powerbi-risk.png" alt="Power BI Payment Risk & Failure Analysis page" width="300" />](docs/assets/powerbi-risk.png) |
+| **Database Ops** | Live `finpay_india` SQL audit log, INSERT/UPDATE/DELETE counters, latest op, last refreshed | [<img src="docs/assets/powerbi-dbops.png" alt="Power BI Database Ops page" width="300" />](docs/assets/powerbi-dbops.png) |
 
-### 12.2 Dashboard Gallery (Live Screenshots)
-
-| Page | Preview (click for full-size 1782×927 PNG) |
-| :--- | :---: |
-| **Overview** | [<img src="docs/assets/powerbi-overview.png" alt="Power BI Overview page" width="400" />](docs/assets/powerbi-overview.png) |
-| **Transactions Analytics** | [<img src="docs/assets/powerbi-transactions.png" alt="Power BI Transactions Analytics page" width="400" />](docs/assets/powerbi-transactions.png) |
-| **Merchant & Regional Analytics** | [<img src="docs/assets/powerbi-merchants.png" alt="Power BI Merchant & Regional Analytics page" width="400" />](docs/assets/powerbi-merchants.png) |
-| **Payment Risk & Failure Analysis** | [<img src="docs/assets/powerbi-risk.png" alt="Power BI Payment Risk & Failure Analysis page" width="400" />](docs/assets/powerbi-risk.png) |
-| **Database Ops** | [<img src="docs/assets/powerbi-dbops.png" alt="Power BI Database Ops page" width="400" />](docs/assets/powerbi-dbops.png) |
-
-### 12.3 Model & Maintenance
+### 12.2 Model & Maintenance
 
 - **Storage mode:** DirectQuery on `india` views + `dbo.sql_ops_log` (no import; always live).
 - **Refresh:** every page has automatic page refresh **`PT10S` (10 seconds)**.
@@ -512,7 +487,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 - **Live payment table** (auto-refreshes every 3 s) with *Success* / *Fail* action buttons per row.
 - Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the status panel.
 
-*(Screenshot: see [§4 Screenshots](#4-screenshots).)*
+*(Screenshot: see [§3 Screenshots](#3-screenshots).)*
 
 ---
 
