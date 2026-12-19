@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "FinPay — Indian Digital Payment Analytics Architecture",
+    "output": ".archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/SyedAynan/FinPay-Indian-Payment-Analytics.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "18e6e2f092c85f76f06118a47389db3b178c8095"
+    }
+  },
+  "components": [
+    {
+      "id": "payer",
+      "type": "external",
+      "label": "Payer",
+      "sublabel": "Simulator user · ₹2,500 UPI",
+      "pos": [
+        40,
+        296
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "frontend/payment-simulator/index.html",
+          "line": 131,
+          "end_line": 140,
+          "label": "Load Rahul demo"
+        }
+      ]
+    },
+    {
+      "id": "sim",
+      "type": "frontend",
+      "label": "Payment Simulator",
+      "sublabel": "index.html · :8600",
+      "pos": [
+        285,
+        296
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "backend/main.py",
+          "line": 48,
+          "end_line": 50,
+          "label": "Serves simulator HTML"
+        },
+        {
+          "path": "frontend/payment-simulator/index.html",
+          "line": 142,
+          "end_line": 170,
+          "label": "Payment form + fetch"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI Backend",
+      "sublabel": "main.py + payment_service.py",
+      "pos": [
+        560,
+        296
+      ],
+      "size": [
+        180,
+        68
+      ],
+      "sources": [
+        {
+          "path": "backend/main.py",
+          "line": 61,
+          "end_line": 83,
+          "label": "POST /api/payments"
+        },
+        {
+          "path": "backend/payment_service.py",
+          "line": 95,
+          "end_line": 123,
+          "label": "Stored procedure calls"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "type": "database",
+      "label": "SQL Server 2022",
+      "sublabel": "FinTechOpsDB · india schema",
+      "pos": [
+        850,
+        290
+      ],
+      "size": [
+        190,
+        80
+      ],
+      "sources": [
+        {
+          "path": "database/02_create_tables.sql",
+          "line": 54,
+          "end_line": 72,
+          "label": "india.payments table"
+        },
+        {
+          "path": "database/09_add_risk_and_failure_fields.sql",
+          "line": 180,
+          "end_line": 192,
+          "label": "usp_create_payment"
+        }
+      ]
+    },
+    {
+      "id": "opslog",
+      "type": "database",
+      "label": "dbo.sql_ops_log",
+      "sublabel": "channel = finpay_india",
+      "pos": [
+        870,
+        480
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "database/09_add_risk_and_failure_fields.sql",
+          "line": 225,
+          "end_line": 229,
+          "label": "INSERT audit row"
+        }
+      ]
+    },
+    {
+      "id": "dbeaver",
+      "type": "frontend",
+      "label": "DBeaver 26",
+      "sublabel": "Live Monitor · 5s refresh",
+      "pos": [
+        790,
+        100
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "database/dbeaver/01_FinPay_Live_Monitor.sql",
+          "line": 1,
+          "end_line": 6,
+          "label": "Live monitor query"
+        }
+      ]
+    },
+    {
+      "id": "pbi",
+      "type": "cloud",
+      "label": "Power BI Desktop",
+      "sublabel": "DirectQuery · PT10S APR",
+      "pos": [
+        975,
+        100
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "powerbi/FinPay_Dashboard.Report/definition/pages/p1_overview/page.json",
+          "line": 14,
+          "end_line": 24,
+          "label": "pageRefresh PT10S"
+        },
+        {
+          "path": "powerbi/FinPay_Dashboard.SemanticModel/definition/tables/india vw_payment_details.tmdl",
+          "line": 106,
+          "label": "DirectQuery partition"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Docker container fintech-ops-mssql · FinTechOpsDB",
+      "wraps": [
+        "sql",
+        "opslog"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "payer-submits",
+      "from": "payer",
+      "to": "sim",
+      "label": "Load demo · submit"
+    },
+    {
+      "id": "sim-posts",
+      "from": "sim",
+      "to": "api",
+      "label": "POST /api/payments",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-execs",
+      "from": "api",
+      "to": "sql",
+      "label": "EXEC india.usp_*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sql-audits",
+      "from": "sql",
+      "to": "opslog",
+      "label": "writes audit row",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dbeaver-polls",
+      "from": "dbeaver",
+      "to": "sql",
+      "label": "5s live poll",
+      "variant": "dashed"
+    },
+    {
+      "id": "pbi-refreshes",
+      "from": "pbi",
+      "to": "sql",
+      "label": "DirectQuery · PT10S",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Runtime",
+      "items": [
+        "FastAPI on :8600 serves the no-build simulator HTML",
+        "Writes go only through india.usp_create_payment and usp_update_payment_status",
+        "Duplicate payment_ref is rejected with HTTP 409"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Data",
+      "items": [
+        "Normalized india schema: 6 tables, 6 views, 2 procedures",
+        "Existing dbo.* USD tables stay untouched",
+        "Every write appends to dbo.sql_ops_log (finpay_india)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Observability",
+      "items": [
+        "DBeaver 01_FinPay_Live_Monitor.sql refreshes every 5s",
+        "Power BI 5 pages run DirectQuery with PT10S auto-refresh",
+        "pytest suite: 32 tests incl. live API and DB checks"
+      ]
+    }
+  ]
+}

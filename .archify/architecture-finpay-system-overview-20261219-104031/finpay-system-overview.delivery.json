@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "516f98ad-7e2d-42fd-a674-e8f8eb2470e8",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "S:\\FinPay-Indian-Payment-Analytics\\.archify\\architecture-finpay-system-overview-20261219-104031\\candidate.json",
+  "output": "S:\\FinPay-Indian-Payment-Analytics\\.archify\\architecture-finpay-system-overview-20261219-104031\\finpay-system-overview.html",
+  "specification": {
+    "sha256": "15212cd0c3332aae4322728eb87076348a29b4f5bfeb66092fd5c5659d338578",
+    "bytes": 6191
+  },
+  "artifact": {
+    "sha256": "57baf93c3323599dd7247bd08bccb401d3a0006bf8698c2e12fe80e6dc79d4b3",
+    "bytes": 759420
+  }
+}
