@@ -110,15 +110,15 @@ Two interactive, explorable **Archify** diagrams ship with the project — open 
 
 ## Screenshots
 
-| Payment Simulator — live KPIs & payments | Architecture (Archify) |
+| Payment Simulator — live KPIs & payments | Power BI Dashboard — Overview (live) |
 |---|---|
-| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="460" /> | <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="460" /> |
+| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="460" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="460" /> |
 
-| Payment journey sequence (Archify) | Showcase deck |
+| Architecture (Archify) | Payment journey sequence (Archify) |
 |---|---|
-| <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="460" /> | <img src="docs/assets/showcase-deck-hero.png" alt="FinPay showcase deck title slide" width="460" /> |
+| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="460" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="460" /> |
 
-*The two Archify PNGs are static previews — open the HTML files in [`Archify diagrams`](#architecture) for the interactive versions. The live looping banner above is rendered from `Animated Presentation.html`.*
+*Dashboard screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`); see the [Power BI Dashboard](#power-bi-dashboard) section for all 5 pages. The two Archify PNGs are static previews — open the HTML files in [`Archify diagrams`](#architecture) for the interactive versions. The live looping banner above is rendered from `Animated Presentation.html`.*
 
 ---
 
@@ -173,7 +173,7 @@ FinPay-Indian-Payment-Analytics/
 │   └── pbip/                    # Generator modules (theme, components, pages, TMDL, SVG assets)
 ├── tests/                       # pytest suite: API, DB/DirectQuery, PBIP, regressions, init script
 ├── documentation/FinPay_Project_Report.md   # Report + 8-step viva guide
-├── docs/assets/                 # README previews (looping GIF, simulator, diagrams, showcase slide)
+├── docs/assets/                 # README previews: looping presentation GIF, Power BI dashboard GIF + 5 page PNGs, simulator, Archify PNGs
 ├── Animated Presentation.html   # Interactive 3D (Three.js) looping walkthrough of the payment journey
 ├── .archify/                    # Interactive Archify diagrams (architecture + sequence)
 ├── cinematic_demo*/             # HyperFrames demo videos (MP4)
@@ -435,6 +435,10 @@ curl -s -X PATCH http://127.0.0.1:8600/api/payments/IN-DEMO-001/status `
 
 Open **`powerbi/FinPay_Dashboard.pbip`** in Power BI Desktop.
 
+<img src="docs/assets/powerbi-dashboard.gif" alt="FinPay Power BI dashboard cycling through all 5 pages: Overview, Transactions Analytics, Merchant & Regional Analytics, Payment Risk & Failure Analysis, Database Ops" width="860" />
+
+*Live capture from Power BI Desktop — all 5 pages cycling (Overview → Transactions → Merchants → Risk → Database Ops), connected with DirectQuery to `FinTechOpsDB`.*
+
 | Page | Focus |
 |---|---|
 | **Overview** | Headline KPIs (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed), period slicer (7D/30D/90D), method mix, state map, insights |
@@ -442,6 +446,16 @@ Open **`powerbi/FinPay_Dashboard.pbip`** in Power BI Desktop.
 | **Merchant & Regional Analytics** | Merchant leaderboard, state/zone performance, share analysis |
 | **Payment Risk & Failure Analysis** | Risk bands, risky rate, blocked transactions, failure reasons, approval/failure rate deltas |
 | **Database Ops** | Live `finpay_india` SQL audit log, INSERT/UPDATE/DELETE counters, latest op, last refreshed |
+
+### Dashboard gallery (live screenshots)
+
+| Page | Preview (click for full-size 1782×927 PNG) |
+|---|---|
+| **Overview** | [<img src="docs/assets/powerbi-overview.png" alt="Power BI Overview page" width="400" />](docs/assets/powerbi-overview.png) |
+| **Transactions Analytics** | [<img src="docs/assets/powerbi-transactions.png" alt="Power BI Transactions Analytics page" width="400" />](docs/assets/powerbi-transactions.png) |
+| **Merchant & Regional Analytics** | [<img src="docs/assets/powerbi-merchants.png" alt="Power BI Merchant & Regional Analytics page" width="400" />](docs/assets/powerbi-merchants.png) |
+| **Payment Risk & Failure Analysis** | [<img src="docs/assets/powerbi-risk.png" alt="Power BI Payment Risk & Failure Analysis page" width="400" />](docs/assets/powerbi-risk.png) |
+| **Database Ops** | [<img src="docs/assets/powerbi-dbops.png" alt="Power BI Database Ops page" width="400" />](docs/assets/powerbi-dbops.png) |
 
 - **Storage mode:** DirectQuery on `india` views + `dbo.sql_ops_log` (no import; always live).
 - **Refresh:** every page has automatic page refresh **`PT10S` (10 seconds)**.
@@ -534,6 +548,7 @@ Tests that need the live database are marked `requires_db`; tests that need the 
 |---|---|
 | Project report & 8-step viva guide | [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md) |
 | Animated 3D presentation (interactive HTML, auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
+| Power BI dashboard (live captures) | `docs/assets/powerbi-{overview,transactions,merchants,risk,dbops}.png` · cycling GIF: `docs/assets/powerbi-dashboard.gif` |
 | Archify architecture diagram (interactive HTML) | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) |
 | Archify payment-journey sequence (interactive HTML) | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) |
 | Rahul classroom demo video (MP4, ~1.9 MB) | `cinematic_demo/finpay_rahul_demo.mp4` |
