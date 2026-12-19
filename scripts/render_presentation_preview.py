@@ -1,15 +1,19 @@
 """Render Animated Presentation.html into a looping GIF banner for the README.
 
-Drives the page in headless Chrome via the DevTools Protocol: switches scenes with
-`window.GO(i)` on a fixed schedule, records a screencast, resamples to a constant
-frame rate, wraps the loop in a FinPay title card + outro and writes
-docs/assets/animated-presentation.gif.
+Drives the unmodified presentation in headless Chrome via the DevTools Protocol:
+optionally holds its opening hero screen, starts the presentation, disables its
+internal autoplay, switches scenes with `window.GO(i)` on a fixed schedule,
+records a screencast, resamples to a constant frame rate and writes
+docs/assets/animated-presentation.gif (optionally with FinPay title/outro cards).
+
+The source HTML is never edited: all control happens through runtime JavaScript.
 
 Optional dev dependencies (not required by the app):
     pip install pillow websocket-client
 
 Usage:
     .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py
+    .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py --cache-dir .tmp_frames
     .venv\\Scripts\\python.exe scripts\\render_presentation_preview.py --from-cache .tmp_frames --fps 5
 """
 
@@ -44,7 +48,7 @@ FONT_SEMIBOLD = r"C:\Windows\Fonts\seguisb.ttf"
 FONT_REGULAR = r"C:\Windows\Fonts\segoeui.ttf"
 FONT_MONO_BOLD = r"C:\Windows\Fonts\consolab.ttf"
 FONT_MONO = r"C:\Windows\Fonts\consola.ttf"
-# Main story scenes (0-based indexes into the presentation's H array):
+# Story scenes (0-based indexes into the presentation's H array):
 # Hook -> FastAPI -> SQL INSERT -> Bank/NPCI -> SQL UPDATE -> DBeaver -> Power BI -> Journey
 DEFAULT_SCENES = "0,1,3,4,5,6,7,8"
 
@@ -198,8 +202,24 @@ class CDP:
                     raise RuntimeError(f"{method} failed: {msg['error']}")
                 return msg.get("result")
 
+    def eval(self, expression: str, session_id: str | None = None):
+        res = self.call("Runtime.evaluate", {"expression": expression, "returnByValue": True}, session_id)
+        return res.get("result", {}).get("value")
 
-def record_frames(html_url: str, scenes: list[int], scene_seconds: float, warmup: float) -> list[tuple[float, bytes]]:
+
+def record_frames(
+    html_url: str,
+    scenes: list[int],
+    scene_seconds: float,
+    warmup: float,
+    hero_ms: int,
+    fps: int,
+) -> list[tuple[float, bytes]]:
+    """Drive the unmodified presentation through CDP and capture frames at a fixed rate.
+
+    Frames are taken with Page.captureScreenshot at `fps` instead of screencast, because
+    Chrome's screencast stops emitting frames after heavier WebGL scenes.
+    """
     chrome = find_chrome()
     profile = tempfile.mkdtemp(prefix="finpay-ap-chrome-")
     port = 9333
@@ -220,7 +240,7 @@ def record_frames(html_url: str, scenes: list[int], scene_seconds: float, warmup
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    timings: list[tuple[float, float]] = []
+    timings: list[tuple[float, float | str]] = []
     try:
         browser_ws = wait_for_devtools(port)
         cdp = CDP(browser_ws)
@@ -238,58 +258,66 @@ def record_frames(html_url: str, scenes: list[int], scene_seconds: float, warmup
         # Wait until the 3D scene has initialised (window.GO is exposed at the end of init()).
         deadline = time.time() + 30
         while time.time() < deadline:
-            res = cdp.call(
-                "Runtime.evaluate",
-                {"expression": "typeof window.GO === 'function' && !document.getElementById('ld')", "returnByValue": True},
-                session,
-            )
-            if res.get("result", {}).get("value") is True:
+            if cdp.eval("typeof window.GO === 'function' && !document.getElementById('ld')", session) is True:
                 break
             time.sleep(0.2)
         else:
             raise SystemExit("Presentation did not initialise in time.")
         time.sleep(warmup)
 
-        cdp.call(
-            "Page.startScreencast",
-            {"format": "jpeg", "quality": 90, "maxWidth": 1280, "maxHeight": 720, "everyNthFrame": 1},
-            session,
-        )
+        has_hero = bool(cdp.eval("!!document.getElementById('b_go')", session))
 
         frames: list[tuple[float, bytes]] = []
         t0 = time.time()
-        total = len(scenes) * scene_seconds
-        schedule = [(idx * scene_seconds, scene) for idx, scene in enumerate(scenes)]
-        current_scene = None
-        while True:
-            now = time.time() - t0
-            if now >= total + 0.35:
-                break
-            due = [s for s in schedule if s[0] <= now]
-            if due:
-                scene = due[-1][1]
-                if scene != current_scene:
-                    cdp.send(
-                        "Runtime.evaluate",
-                        {"expression": f"window.GO({scene})", "returnByValue": True},
-                        session,
-                    )
-                    timings.append((round(now, 2), scene))
-                    current_scene = scene
-                schedule = [s for s in schedule if s[0] > now]
-            try:
-                msg = json.loads(cdp.ws.recv())
-            except websocket.WebSocketTimeoutException:
-                continue
-            if msg.get("method") == "Page.screencastFrame":
-                params = msg["params"]
-                frames.append((time.time() - t0, base64.b64decode(params["data"])))
-                cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]}, session)
-            elif msg.get("method") == "Runtime.exceptionThrown":
-                print("Page exception:", msg["params"].get("exceptionDetails", {}).get("text"))
+        hero_end = t0 + hero_ms / 1000.0 if has_hero else t0
+        schedule: list[tuple[float, int]] = [
+            (hero_end + idx * scene_seconds, scene) for idx, scene in enumerate(scenes)
+        ]
+        end_at = hero_end + len(scenes) * scene_seconds
+        started_presentation = not has_hero
+        current_scene = scenes[0] if has_hero else None
+        next_tick = 0
+        frame_dt = 1.0 / fps
 
-        cdp.send("Page.stopScreencast", {}, session)
-        print(f"Recorded {len(frames)} screencast frames; scene switches: {timings}")
+        while True:
+            now = time.time()
+            if has_hero and not started_presentation and now >= hero_end:
+                # Press the presentation's own Start button, then switch its internal autoplay off
+                # so the recorder owns scene timing (runtime only; the HTML file is untouched).
+                cdp.eval(
+                    "(function(){var g=document.getElementById('b_go');if(g)g.click();"
+                    "setTimeout(function(){var a=document.getElementById('b_a');"
+                    "if(a&&a.getAttribute('aria-pressed')==='false')a.click();},350);return true;})()",
+                    session,
+                )
+                timings.append((round(now - t0, 2), "hero->start"))
+                started_presentation = True
+                current_scene = scenes[0] if scenes else None
+                schedule = [s for s in schedule if s[0] > now]
+
+            if started_presentation:
+                due = [s for s in schedule if s[0] <= now]
+                if due:
+                    scene = due[-1][1]
+                    if scene != current_scene:
+                        cdp.eval(f"window.GO({scene})", session)
+                        timings.append((round(now - t0, 2), scene))
+                        current_scene = scene
+                    schedule = [s for s in schedule if s[0] > now]
+
+            if now >= end_at:
+                break
+
+            tick_due = t0 + next_tick * frame_dt
+            if now >= tick_due:
+                shot = cdp.call("Page.captureScreenshot", {"format": "jpeg", "quality": 90}, session)
+                if shot and shot.get("data"):
+                    frames.append((time.time() - t0, base64.b64decode(shot["data"])))
+                next_tick += 1
+            else:
+                time.sleep(min(0.01, max(0.0, tick_due - now)))
+
+        print(f"Captured {len(frames)} frames at up to {fps} fps; timeline: {timings}")
         return frames
     finally:
         proc.terminate()
@@ -387,11 +415,12 @@ def main() -> int:
     parser.add_argument("--scenes", default=DEFAULT_SCENES, help="comma-separated scene indexes (default %(default)s)")
     parser.add_argument("--scene-seconds", type=float, default=5.0)
     parser.add_argument("--warmup", type=float, default=1.2)
+    parser.add_argument("--hero-ms", type=int, default=2500, help="hold the presentation's own hero screen for N ms (0 = skip)")
     parser.add_argument("--fps", type=int, default=5)
-    parser.add_argument("--width", type=int, default=800)
-    parser.add_argument("--height", type=int, default=450)
+    parser.add_argument("--width", type=int, default=720)
+    parser.add_argument("--height", type=int, default=405)
     parser.add_argument("--colors", type=int, default=40)
-    parser.add_argument("--no-cards", action="store_true", help="skip the intro/outro title cards")
+    parser.add_argument("--cards", action="store_true", help="wrap the loop in FinPay intro/outro cards")
     parser.add_argument("--intro-ms", type=int, default=2500)
     parser.add_argument("--outro-ms", type=int, default=2500)
     parser.add_argument("--disposal", type=int, default=1, choices=(1, 2))
@@ -410,8 +439,8 @@ def main() -> int:
         scenes = [int(s.strip()) for s in args.scenes.split(",") if s.strip()]
         server, port = start_static_server()
         try:
-            url = f"http://127.0.0.1:{port}/{HTML_NAME.replace(' ', '%20')}?autoplay=0"
-            frames = record_frames(url, scenes, args.scene_seconds, args.warmup)
+            url = f"http://127.0.0.1:{port}/{HTML_NAME.replace(' ', '%20')}"
+            frames = record_frames(url, scenes, args.scene_seconds, args.warmup, args.hero_ms, args.fps)
         finally:
             server.shutdown()
         if args.cache_dir is not None:
@@ -426,7 +455,7 @@ def main() -> int:
         args.width,
         args.height,
         args.colors,
-        cards=not args.no_cards,
+        cards=args.cards,
         intro_ms=args.intro_ms,
         outro_ms=args.outro_ms,
         disposal=args.disposal,

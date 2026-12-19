@@ -13,7 +13,7 @@
 
 <img src="docs/assets/animated-presentation.gif" alt="FinPay animated presentation — one UPI tap, live everywhere (looping)" width="860" />
 
-*45 s looping 3D walkthrough · [open the interactive presentation](Animated%20Presentation.html)*
+*43 s looping 3D walkthrough · [open the interactive presentation](Animated%20Presentation.html)*
 
 [Overview](#1-overview) · [Screenshots](#3-screenshots) · [Architecture](#4-architecture) · [Quick Start](#8-quick-start) · [Demo Walkthrough](#9-classroom-demo--viva-walkthrough) · [API](#11-api-reference) · [Power BI](#12-power-bi-dashboard) · [Tests](#15-tests)
 
@@ -498,7 +498,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 | `scripts/init_database.py` | Applies `database/01–05` + `09` in order (idempotent); `--all` adds `06–08`; `--dry-run` lists batches |
 | `scripts/build_finpay_pbip.py` | Deterministically rebuilds `powerbi/FinPay_Dashboard.*` (pages, TMDL, theme, SVG assets) |
 | `scripts/validate_finpay_pbip.py` | Validates DirectQuery model, pages, APR, theme, navigations and bindings |
-| `scripts/render_presentation_preview.py` | Records `Animated Presentation.html` in headless Chrome and writes the looping `docs/assets/animated-presentation.gif` banner (dev deps: `pillow`, `websocket-client`) |
+| `scripts/render_presentation_preview.py` | Drives the unmodified `Animated Presentation.html` (hero screen → 8 scenes) in headless Chrome and writes the looping `docs/assets/animated-presentation.gif` banner (dev deps: `pillow`, `websocket-client`) |
 | `start_finpay.ps1` | Checks SQL Server container health, starts FastAPI on `:8600`, prints URLs |
 | `open_all.ps1` / `open_all.cmd` | Full launcher: boots Docker → FastAPI → deploys DBeaver tabs/ERD → opens DBeaver, Simulator, Power BI |
 | `restore_dbeaver_layout.ps1` | Restores saved DBeaver cockpit layout (rewriting user paths) and deploys `database/dbeaver/*.sql` + ERD |
@@ -531,7 +531,7 @@ Tests that need the live database are marked `requires_db`; tests that need the 
 | Asset | Location |
 | :--- | :--- |
 | **Project report & 8-step viva guide** | [`documentation/FinPay_Project_Report.md`](documentation/FinPay_Project_Report.md) |
-| **Animated 3D presentation** (interactive HTML, auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
+| **Animated 3D presentation** (interactive HTML — press START, then auto-loops) | `Animated Presentation.html` · looping GIF banner: `docs/assets/animated-presentation.gif` |
 | **Power BI dashboard** (live captures) | `docs/assets/powerbi-{overview,transactions,merchants,risk,dbops}.png` · cycling GIF: `docs/assets/powerbi-dashboard.gif` |
 | **Archify architecture diagram** (interactive HTML) | [`.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html`](.archify/architecture-finpay-system-overview-20261219-104031/finpay-system-overview.html) |
 | **Archify payment-journey sequence** (interactive HTML) | [`.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html`](.archify/sequence-finpay-payment-journey-20261207-073800/finpay-payment-journey.html) |
