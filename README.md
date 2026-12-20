@@ -154,6 +154,7 @@ FinPay-Indian-Payment-Analytics/
 │   ├── build_finpay_pbip.py     # Regenerate the PBIP report/model/assets
 │   ├── validate_finpay_pbip.py  # Static + schema validation (0 errors expected)
 │   ├── render_presentation_preview.py  # HTML → looping WebP banner (docs/assets)
+│   ├── export_archify_previews.py      # Archify viewer Export → PNG for README previews
 │   └── pbip/                    # Generator modules (theme, components, pages, TMDL, SVG)
 ├── tests/                       # pytest: API, DB/DirectQuery, PBIP, regressions, init
 ├── documentation/FinPay_Project_Report.md   # Report + 8-step viva guide
@@ -499,6 +500,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 | `scripts/build_finpay_pbip.py` | Deterministically rebuilds `powerbi/FinPay_Dashboard.*` (pages, TMDL, theme, SVG assets) |
 | `scripts/validate_finpay_pbip.py` | Validates DirectQuery model, pages, APR, theme, navigations and bindings |
 | `scripts/render_presentation_preview.py` | Drives the unmodified `Animated Presentation.html` (hero → 8 scenes) in headless Chrome, records the canvas with MediaRecorder and writes the smooth, full-colour `docs/assets/animated-presentation.webp` banner via ffmpeg (deps: `websocket-client`, ffmpeg) |
+| `scripts/export_archify_previews.py` | Exports the two Archify diagrams with their own Export → PNG action (light theme) into `docs/assets/architecture-diagram.png` and `docs/assets/payment-journey-sequence.png` |
 | `start_finpay.ps1` | Checks SQL Server container health, starts FastAPI on `:8600`, prints URLs |
 | `open_all.ps1` / `open_all.cmd` | Full launcher: boots Docker → FastAPI → deploys DBeaver tabs/ERD → opens DBeaver, Simulator, Power BI |
 | `restore_dbeaver_layout.ps1` | Restores saved DBeaver cockpit layout (rewriting user paths) and deploys `database/dbeaver/*.sql` + ERD |

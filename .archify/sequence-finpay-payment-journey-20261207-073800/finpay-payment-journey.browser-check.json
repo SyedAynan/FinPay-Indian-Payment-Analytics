@@ -6,10 +6,10 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "9ee2fb0e-d6a1-48db-adf4-96ef160015f9",
+  "deliveryReceiptId": "a915b10f-3fde-4773-94b5-094841b0e4cd",
   "artifact": {
     "path": "S:\\FinPay-Indian-Payment-Analytics\\.archify\\sequence-finpay-payment-journey-20261207-073800\\finpay-payment-journey.html",
-    "sha256": "dd0c7d57e7db2ec4cf2d14085c31c5ac1d94bce7d5d05d27210f8a6ef34e171f",
+    "sha256": "59b4cc997e938551bdda3ff1ae086cd24fb9a73e47526e5248a7301b5b5dfa73",
     "bytes": 760355
   },
   "state": {
@@ -41,15 +41,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1251,
-        "diagramWidth": 1221,
+        "readerWidth": 1188,
+        "diagramWidth": 1158,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -91,15 +91,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1306,
-        "diagramWidth": 1276,
+        "readerWidth": 1240,
+        "diagramWidth": 1210,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -141,15 +141,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1437,
-        "diagramWidth": 1407,
+        "readerWidth": 1364,
+        "diagramWidth": 1334,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -191,15 +191,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1821,
-        "diagramWidth": 1771,
+        "readerWidth": 1729,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -294,15 +294,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1251,
-        "diagramWidth": 1221,
+        "readerWidth": 1188,
+        "diagramWidth": 1158,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -344,15 +344,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1306,
-        "diagramWidth": 1276,
+        "readerWidth": 1240,
+        "diagramWidth": 1210,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -394,15 +394,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1437,
-        "diagramWidth": 1407,
+        "readerWidth": 1364,
+        "diagramWidth": 1334,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -444,15 +444,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1821,
-        "diagramWidth": 1771,
+        "readerWidth": 1729,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -499,15 +499,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1251,
-        "diagramWidth": 1221,
+        "readerWidth": 1188,
+        "diagramWidth": 1158,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -549,15 +549,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1306,
-        "diagramWidth": 1276,
+        "readerWidth": 1240,
+        "diagramWidth": 1210,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -599,15 +599,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1437,
-        "diagramWidth": 1407,
+        "readerWidth": 1364,
+        "diagramWidth": 1334,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
@@ -649,15 +649,15 @@
         "readerOverflow": null,
         "readerFit": null,
         "ok": true,
-        "readerWidth": 1821,
-        "diagramWidth": 1771,
+        "readerWidth": 1729,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 660
+          "viewBoxHeight": 696
         },
         "viewBoxWidth": 1080,
         "minimumProjectedNodeTextPx": 7,
