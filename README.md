@@ -75,13 +75,13 @@
 
 | Payment Simulator — live KPIs & payments | Power BI Dashboard — live Overview page |
 | :---: | :---: |
-| <img src="docs/assets/simulator.png" alt="FinPay Payment Simulator showing 19 transactions, ₹2,05,988 volume, 78.95% approval rate" width="450" /> | <img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="450" /> |
+| [<img src="docs/assets/simulator-live.png" alt="FinPay Payment Simulator showing live KPIs — 19 transactions, ₹2,05,988 volume, 78.95% approval rate — and the live payments table" width="450" />](docs/assets/simulator-live.png) | [<img src="docs/assets/powerbi-overview.png" alt="FinPay Power BI Overview page: Total Transactions 19, Total Payment Volume ₹2.06 L, Approval Rate 78.9%, Failed 15.8%" width="450" />](docs/assets/powerbi-overview.png) |
 
 | Architecture — Archify diagram | Payment Journey — Archify sequence diagram |
 | :---: | :---: |
-| <img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" /> | <img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" /> |
+| [<img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" />](docs/assets/architecture-diagram.png) | [<img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" />](docs/assets/payment-journey-sequence.png) |
 
-*Payment Simulator is a live 2x capture from the running `:8600` API; Power BI screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two Archify PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
+*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1800) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
 
 ---
 
@@ -502,7 +502,7 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 | `scripts/validate_finpay_pbip.py` | Validates DirectQuery model, pages, APR, theme, navigations and bindings |
 | `scripts/render_presentation_preview.py` | Drives the unmodified `Animated Presentation.html` (hero → 8 scenes) in headless Chrome, records the canvas with MediaRecorder and writes the smooth, full-colour `docs/assets/animated-presentation.webp` banner via ffmpeg (deps: `websocket-client`, ffmpeg) |
 | `scripts/export_archify_previews.py` | Exports the two Archify diagrams with their own Export → PNG action (light theme) into `docs/assets/architecture-diagram.png` and `docs/assets/payment-journey-sequence.png` |
-| `scripts/export_simulator_preview.py` | Opens the running simulator (`:8600`), waits for live KPIs + payment rows, and saves a 2x full-page capture to `docs/assets/simulator.png` |
+| `scripts/export_simulator_preview.py` | Opens the running simulator (`:8600`), waits for live KPIs + payment rows, and saves a 2x full-page capture to `docs/assets/simulator-live.png` |
 | `start_finpay.ps1` | Checks SQL Server container health, starts FastAPI on `:8600`, prints URLs |
 | `open_all.ps1` / `open_all.cmd` | Full launcher: boots Docker → FastAPI → deploys DBeaver tabs/ERD → opens DBeaver, Simulator, Power BI |
 | `restore_dbeaver_layout.ps1` | Restores saved DBeaver cockpit layout (rewriting user paths) and deploys `database/dbeaver/*.sql` + ERD |

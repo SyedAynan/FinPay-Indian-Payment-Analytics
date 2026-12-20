@@ -3,11 +3,11 @@
 Requires the FinPay backend to be running (http://127.0.0.1:8600). Opens the simulator
 in headless Chrome, waits until the KPI cards and payment table have loaded, captures
 the full page at device pixel ratio 2 (no scrollbars / browser chrome) and saves an
-optimized RGB PNG to docs/assets/simulator.png.
+optimized RGB PNG to docs/assets/simulator-live.png.
 
 Usage:
     .venv\\Scripts\\python.exe scripts\\export_simulator_preview.py
-    .venv\\Scripts\\python\\python.exe scripts\\export_simulator_preview.py --url http://127.0.0.1:8600/ --out docs/assets/simulator.png
+    .venv\\Scripts\\python\\python.exe scripts\\export_simulator_preview.py --url http://127.0.0.1:8600/ --out docs/assets/simulator-live.png
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from render_presentation_preview import CDP, find_chrome, wait_for_devtools  # noqa: E402
 
 DEFAULT_URL = "http://127.0.0.1:8600/"
-DEFAULT_OUT = ROOT / "docs" / "assets" / "simulator.png"
+DEFAULT_OUT = ROOT / "docs" / "assets" / "simulator-live.png"
 
 
 def capture(url: str, out_path: Path, width: int) -> None:
