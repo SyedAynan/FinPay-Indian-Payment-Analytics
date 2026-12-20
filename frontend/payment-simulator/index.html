@@ -184,7 +184,7 @@
     async function loadPayments() {
       let r, d;
       try {
-        r = await fetch("/api/payments?limit=12");
+        r = await fetch("/api/payments?limit=8");
         d = await r.json();
       } catch (err) {
         document.getElementById("out").textContent = "Cannot reach FinPay API (is the backend running?): " + err;

@@ -81,7 +81,7 @@
 | :---: | :---: |
 | [<img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" />](docs/assets/architecture-diagram.png) | [<img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" />](docs/assets/payment-journey-sequence.png) |
 
-*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1800) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
+*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1238) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
 
 ---
 

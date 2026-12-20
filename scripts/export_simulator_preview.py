@@ -80,25 +80,23 @@ def capture(url: str, out_path: Path, width: int) -> None:
             raise SystemExit("Simulator data did not load in time (is the backend + SQL Server running?).")
         time.sleep(0.8)
 
-        height = int(
-            cdp.eval(
-                "(function(){return Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));})()",
-                session,
-            )
-        )
-        height = max(height, 700)
+        content_js = """(function(){
+          var maxBottom = 0;
+          for (var i = 0; i < document.body.children.length; i++) {
+            var el = document.body.children[i];
+            if (el.tagName === 'SCRIPT') continue;
+            maxBottom = Math.max(maxBottom, el.getBoundingClientRect().bottom);
+          }
+          return Math.ceil(maxBottom + 24);
+        })()"""
+        height = int(cdp.eval(content_js, session))
         cdp.call(
             "Emulation.setDeviceMetricsOverride",
-            {"width": width, "height": height, "deviceScaleFactor": 2, "mobile": False},
+            {"width": width, "height": max(height, 400), "deviceScaleFactor": 2, "mobile": False},
             session,
         )
         time.sleep(0.5)
-        height = int(
-            cdp.eval(
-                "(function(){return Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));})()",
-                session,
-            )
-        )
+        height = int(cdp.eval(content_js, session))
         shot = cdp.call(
             "Page.captureScreenshot",
             {"format": "png", "captureBeyondViewport": False, "fromSurface": True,
