@@ -81,7 +81,7 @@
 | :---: | :---: |
 | [<img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" />](docs/assets/architecture-diagram.png) | [<img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" />](docs/assets/payment-journey-sequence.png) |
 
-*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1238) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
+*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1582) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
 
 ---
 
@@ -483,11 +483,11 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 
 `frontend/payment-simulator/index.html` — served by FastAPI at `/`:
 
-- Dark-navy UI with **4 KPI cards** (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed).
+- Clean light-theme fintech UI with **4 KPI cards** (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed Transactions), live status pills and a ₹ brand mark.
 - **Payment form:** customer name/email, merchant, gateway, method, Indian state, amount (INR), optional payment reference.
-- **Buttons:** *1. Create Payment (PENDING)* (for showing the row in DBeaver first), *Pay & Confirm (SUCCESS)*, *Load Rahul Demo (IN-DEMO-001)*.
-- **Live payment table** (auto-refreshes every 3 s) with *Success* / *Fail* action buttons per row.
-- Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the status panel.
+- **Buttons:** *Create Payment (PENDING)* (for showing the row in DBeaver first), *Pay & Confirm (SUCCESS)*, *Load Rahul Demo*.
+- **Live payments table** (latest 8 rows, auto-refreshes every 3 s) with status-aware actions — PENDING offers *Success* / *Fail*, FAILED offers *Success*, SUCCESS/SETTLED offers *Fail*.
+- Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the dark console-style status panel.
 
 *(Screenshot: see [§3 Screenshots](#3-screenshots).)*
 
