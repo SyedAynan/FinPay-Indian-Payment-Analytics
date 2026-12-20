@@ -81,7 +81,7 @@
 | :---: | :---: |
 | [<img src="docs/assets/architecture-diagram.png" alt="FinPay architecture diagram" width="450" />](docs/assets/architecture-diagram.png) | [<img src="docs/assets/payment-journey-sequence.png" alt="FinPay payment journey sequence diagram" width="450" />](docs/assets/payment-journey-sequence.png) |
 
-*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1582) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
+*Click any preview to open the full-resolution image. **Payment Simulator** is a live 2× capture (2880×1364) from the running `:8600` API; **Power BI** screenshots are live captures from Power BI Desktop over DirectQuery (`FinTechOpsDB`) — see [§12 Power BI Dashboard](#12-power-bi-dashboard) for all 5 pages and the cycling preview. The two **Archify** PNGs are clean Exports of the interactive diagrams linked in [§4 Architecture](#4-architecture).*
 
 ---
 
@@ -483,11 +483,10 @@ Full DAX source is exported in [`powerbi/dax_measures.txt`](powerbi/dax_measures
 
 `frontend/payment-simulator/index.html` — served by FastAPI at `/`:
 
-- Clean light-theme fintech UI with **4 KPI cards** (Total Transactions, Total Payment Volume ₹, Approval Rate, Failed Transactions), live status pills and a ₹ brand mark.
-- **Payment form:** customer name/email, merchant, gateway, method, Indian state, amount (INR), optional payment reference.
-- **Buttons:** *Create Payment (PENDING)* (for showing the row in DBeaver first), *Pay & Confirm (SUCCESS)*, *Load Rahul Demo*.
-- **Live payments table** (latest 8 rows, auto-refreshes every 3 s) with status-aware actions — PENDING offers *Success* / *Fail*, FAILED offers *Success*, SUCCESS/SETTLED offers *Fail*.
-- Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the dark console-style status panel.
+- Clean, light product UI: text wordmark, connection status, and a 4-stat **metric strip** (Total transactions, Total payment volume, Approval rate, Failed transactions).
+- **Payment form:** customer name/email, merchant, gateway, method, Indian state, amount (INR), optional payment reference — with one primary action (*Create payment (PENDING)*), a secondary *Pay & confirm (SUCCESS)* and a *Load Rahul demo* link.
+- **Live payments table** (latest 8 rows, auto-refreshes every 3 s): reference, customer/merchant, method/state, right-aligned amount, status dot (Settled, Success, Pending, Failed), created timestamp, and lifecycle actions — *Approve* / *Decline* for PENDING, *Retry* for FAILED, *Settle* for SUCCESS.
+- Rendering uses safe DOM APIs (`textContent`), and API/network errors are shown in the status panel.
 
 *(Screenshot: see [§3 Screenshots](#3-screenshots).)*
 

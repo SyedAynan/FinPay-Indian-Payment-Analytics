@@ -6,196 +6,139 @@
   <title>FinPay — Indian Digital Payment Simulator</title>
   <style>
     :root {
-      --bg: #f2f5fa; --surface: #ffffff; --border: #e2e8f0; --border-strong: #cbd5e1;
-      --ink: #0f172a; --muted: #64748b; --faint: #94a3b8;
-      --blue: #2563eb; --blue-soft: #eaf2fe; --green: #0f9d6b; --green-soft: #e8f8f1;
-      --red: #dc2626; --red-soft: #fee2e2; --amber: #d97706; --amber-soft: #fef3c7;
-      --violet: #7c3aed; --violet-soft: #ede9fe;
+      --bg: #f4f5f7; --surface: #ffffff; --line: #e4e7ec; --line-strong: #cbd5e1;
+      --ink: #101828; --ink-2: #344054; --muted: #667085;
+      --blue: #1d4ed8; --blue-600: #2563eb;
+      --green: #067647; --green-dot: #12b76a;
+      --red: #b42318; --red-dot: #f04438;
+      --amber: #b54708; --amber-dot: #f79009;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
     body {
-      padding: 24px 28px 28px;
+      padding: 28px 28px 30px;
+      background: var(--bg);
       color: var(--ink);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(1100px 380px at 8% -10%, #e6efff 0%, rgba(230,239,255,0) 60%),
-        radial-gradient(900px 320px at 95% 0%, #e3f9f3 0%, rgba(227,249,243,0) 55%),
-        var(--bg);
+      -webkit-font-smoothing: antialiased;
     }
     .app { max-width: 1240px; margin: 0 auto; }
 
     /* Header */
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-      color: #fff; font-size: 21px; font-weight: 800;
-      background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%);
-      box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
-    }
-    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .brand p code { font-family: Consolas, Menlo, monospace; font-size: 11.5px; color: #334155; background: #e8eef7; border-radius: 5px; padding: 1px 5px; }
-    .top-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
-      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: #334155;
-    }
-    .status-pill.live { border-color: #b7e8d4; background: var(--green-soft); color: #0b7a54; }
-    .status-pill i, .live-badge i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.18); }
-    .status-pill.demo { border-color: #c7dbfd; background: var(--blue-soft); color: #1d4ed8; }
+    .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+    .topbar h1 span { font-weight: 400; color: var(--muted); }
+    .conn { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--green-dot); }
 
-    /* KPI cards */
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px 12px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 20px -16px rgba(15, 23, 42, .25);
+    /* Metric strip */
+    .summary {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 16px;
     }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .kpi-label { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-    .kpi-ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; }
-    .kpi-ico svg { width: 14px; height: 14px; }
-    .kpi-ico-glyph { font-size: 15px; font-weight: 800; line-height: 1; }
-    .kpi-ico.blue { background: var(--blue-soft); color: var(--blue); }
-    .kpi-ico.green { background: var(--green-soft); color: var(--green); }
-    .kpi-ico.violet { background: var(--violet-soft); color: var(--violet); }
-    .kpi-ico.red { background: var(--red-soft); color: var(--red); }
-    .kpi-val { font-size: 23px; font-weight: 800; letter-spacing: -.4px; margin-top: 7px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .metric { padding: 14px 20px 15px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric .m-label { font-size: 12px; color: var(--muted); }
+    .metric .m-value { margin-top: 4px; font-size: 24px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
 
-    /* Main grid */
-    .wrap { display: grid; grid-template-columns: 468px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    /* Two-column layout */
+    .wrap { display: grid; grid-template-columns: 432px minmax(0, 1fr); gap: 16px; align-items: stretch; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px 18px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -20px rgba(15, 23, 42, .28);
-      display: flex; flex-direction: column; min-width: 0;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+      padding: 18px 18px 16px; display: flex; flex-direction: column; min-width: 0;
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
-    .card-sub { margin: 3px 0 12px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
-    .card-sub code { font-family: Consolas, Menlo, monospace; font-size: 11px; color: #334155; background: #eef2f8; border-radius: 4px; padding: 1px 4px; }
-    .method-tag { font-family: Consolas, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: #1d4ed8; background: var(--blue-soft); border: 1px solid #c7dbfd; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+    .card-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .card-title-row .card-title { margin: 0; }
+    .refresh-note { font-size: 11.5px; color: var(--muted); }
 
     /* Form */
     .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-    label { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 10px 0 5px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 9px 0 4px; }
     input, select {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
-      background: #f8fafc; color: var(--ink); font-size: 13px; font-family: inherit; outline: none;
-      transition: border-color .15s, box-shadow .15s, background .15s;
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line-strong);
+      background: #fff; color: var(--ink); font-size: 13px; font-family: inherit; outline: none;
+      transition: border-color .15s, box-shadow .15s;
     }
-    input:focus, select:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 15px; }
-    button { border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 700; cursor: pointer; font-size: 12px; font-family: inherit; transition: filter .15s, background .15s; }
-    button:hover { filter: brightness(.96); }
-    .btns button { white-space: nowrap; }
-    .btns .btn-green, .btns .btn-cyan { font-size: 11.5px; padding: 9px 8px; }
-    .btn-blue { background: linear-gradient(180deg, #2f6ff0, #2563eb); color: #fff; grid-column: span 2; box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .7); }
-    .btn-green { background: #e8f8f1; color: #0b7a54; border: 1px solid #b7e8d4; }
-    .btn-cyan { background: #fff; color: #1d4ed8; border: 1px solid #c7dbfd; }
+    input:focus, select:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+    .actions { margin-top: 15px; }
+    button { font-family: inherit; cursor: pointer; }
+    .btn-primary {
+      width: 100%; border: 0; border-radius: 6px; padding: 10px 12px; background: var(--blue-600); color: #fff;
+      font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
+    }
+    .btn-primary:hover { background: var(--blue); }
+    .action-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn-secondary {
+      flex: 1; border: 1px solid var(--line-strong); border-radius: 6px; padding: 9px 10px; background: #fff;
+      color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .btn-secondary:hover { background: #f9fafb; }
+    .btn-link {
+      border: 0; background: none; padding: 9px 4px; color: var(--blue-600); font-size: 12.5px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-link:hover { text-decoration: underline; }
     .out {
-      margin-top: 13px; padding: 10px 12px; border-radius: 10px; background: #0f172a; color: #dbe6f5;
-      border: 1px solid #1e293b; font-family: Consolas, Menlo, monospace; font-size: 10.8px; line-height: 1.5;
-      white-space: pre-wrap; overflow-y: auto; flex: 1 1 auto; min-height: 72px;
+      margin-top: 12px; padding: 9px 11px; border-radius: 6px; background: #f8fafc; border: 1px solid var(--line);
+      color: var(--muted); font-family: Consolas, Menlo, monospace; font-size: 11px; line-height: 1.5;
+      white-space: pre-wrap; overflow-y: auto; flex: 1 1 auto; min-height: 52px;
     }
 
     /* Table */
-    .table-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #0b7a54;
-      background: var(--green-soft); border: 1px solid #b7e8d4; border-radius: 999px; padding: 4px 10px; white-space: nowrap;
-    }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th:nth-child(4), td:nth-child(4) { text-align: right; }
+    .table-scroll { overflow-x: auto; margin: 0 -4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th {
-      text-align: left; padding: 8px 8px 7px; border-bottom: 1px solid var(--border);
-      color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
+      text-align: left; padding: 6px 8px 8px; border-bottom: 1px solid var(--line);
+      color: var(--muted); font-size: 11.5px; font-weight: 600; white-space: nowrap;
     }
-    td { padding: 8px 8px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+    td { padding: 8px 8px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover td { background: #f8fafc; }
-    td .ref { font-family: Consolas, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
-    td .sub { color: var(--muted); font-size: 11px; }
-    td .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
-    .pill.SUCCESS { background: var(--green-soft); color: #0b7a54; }
-    .pill.SETTLED { background: var(--blue-soft); color: #1d4ed8; }
-    .pill.PENDING { background: var(--amber-soft); color: #b45309; }
-    .pill.FAILED { background: var(--red-soft); color: #b91c1c; }
-    .btn-sm { padding: 4px 9px; font-size: 10.5px; border-radius: 7px; }
-    .btn-sm + .btn-sm { margin-left: 5px; }
-    .btn-sm.btn-green { background: var(--green-soft); border: 1px solid #b7e8d4; color: #0b7a54; }
-    .btn-sm.btn-red { background: var(--red-soft); border: 1px solid #fbc4c4; color: #b91c1c; }
+    tbody tr:hover td { background: #fafbfc; }
+    th.num, td.num { text-align: right; }
+    .ref { font-family: Consolas, Menlo, monospace; font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .sub { color: var(--muted); font-size: 11px; }
+    .amt { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .when { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
 
-    /* Footer */
-    .foot { max-width: 1240px; margin: 14px auto 0; text-align: center; font-size: 11px; color: var(--faint); }
+    .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .st i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .st.SUCCESS { color: var(--green); }
+    .st.SETTLED { color: var(--blue); }
+    .st.PENDING { color: var(--amber); }
+    .st.FAILED { color: var(--red); }
 
-    @media (max-width: 980px) {
-      .wrap { grid-template-columns: 1fr; }
-      .kpis { grid-template-columns: repeat(2, 1fr); }
+    .act {
+      border: 0; background: none; padding: 2px 0; font-size: 11.5px; font-weight: 600; color: var(--blue-600);
+      white-space: nowrap;
     }
+    .act + .act { margin-left: 10px; }
+    .act.muted { color: var(--muted); }
+    .act:hover { text-decoration: underline; }
+    .none { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">₹</div>
-        <div>
-          <h1>FinPay Payment Simulator</h1>
-          <p>Indian digital payments in ₹ INR · FinTechOpsDB <code>india</code> · FastAPI :8600</p>
-        </div>
-      </div>
-      <div class="top-status">
-        <span class="status-pill live"><i></i> Live · DirectQuery ready</span>
-        <span class="status-pill demo">Demo · IN-DEMO-001</span>
-      </div>
+      <h1>FinPay <span>Payment Simulator</span></h1>
+      <div class="conn"><i></i>Connected · FinTechOpsDB · FastAPI :8600</div>
     </header>
 
-    <section class="kpis">
-      <div class="kpi">
-        <div class="kpi-top"><span class="kpi-label">Total Transactions</span>
-          <span class="kpi-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-        </div>
-        <div class="kpi-val" id="k_cnt">-</div>
-        <div class="kpi-sub">Rows in india.payments</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-top"><span class="kpi-label">Total Payment Volume</span>
-          <span class="kpi-ico green kpi-ico-glyph">₹</span>
-        </div>
-        <div class="kpi-val" id="k_vol">-</div>
-        <div class="kpi-sub">Gross processed in ₹ INR</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-top"><span class="kpi-label">Approval Rate</span>
-          <span class="kpi-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.4 2.4 4.6-5.2"/></svg></span>
-        </div>
-        <div class="kpi-val" id="k_app">-</div>
-        <div class="kpi-sub">Success + Settled share</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-top"><span class="kpi-label">Failed Transactions</span>
-          <span class="kpi-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></span>
-        </div>
-        <div class="kpi-val" id="k_fail">-</div>
-        <div class="kpi-sub">Declined by gateway or risk</div>
-      </div>
+    <section class="summary">
+      <div class="metric"><div class="m-label">Total transactions</div><div class="m-value" id="k_cnt">–</div></div>
+      <div class="metric"><div class="m-label">Total payment volume</div><div class="m-value" id="k_vol">–</div></div>
+      <div class="metric"><div class="m-label">Approval rate</div><div class="m-value" id="k_app">–</div></div>
+      <div class="metric"><div class="m-label">Failed transactions</div><div class="m-value" id="k_fail">–</div></div>
     </section>
 
     <div class="wrap">
       <section class="card">
-        <div class="card-head">
-          <h2>New Payment</h2>
-          <span class="method-tag">POST /api/payments</span>
-        </div>
-        <p class="card-sub">Executes <code>india.usp_create_payment</code> and logs to <code>dbo.sql_ops_log</code>.</p>
-
+        <h2 class="card-title">New payment</h2>
         <div class="g2">
-          <div><label for="customer_name">Customer Name</label><input id="customer_name" value="Rahul Sharma" /></div>
-          <div><label for="customer_email">Customer Email</label><input id="customer_email" value="rahul.sharma@demo.in" /></div>
+          <div><label for="customer_name">Customer name</label><input id="customer_name" value="Rahul Sharma" /></div>
+          <div><label for="customer_email">Customer email</label><input id="customer_email" value="rahul.sharma@demo.in" /></div>
         </div>
         <div class="g2">
           <div><label for="merchant_id">Merchant</label>
@@ -217,7 +160,7 @@
           </div>
         </div>
         <div class="g2">
-          <div><label for="method_id">Payment Method</label>
+          <div><label for="method_id">Payment method</label>
             <select id="method_id">
               <option value="1">UPI</option>
               <option value="2">Credit Card</option>
@@ -226,7 +169,7 @@
               <option value="5">Digital Wallets</option>
             </select>
           </div>
-          <div><label for="region_id">Indian State</label>
+          <div><label for="region_id">Indian state</label>
             <select id="region_id">
               <option value="1">Karnataka</option>
               <option value="2">Maharashtra</option>
@@ -241,38 +184,43 @@
         </div>
         <div class="g2">
           <div><label for="amount_inr">Amount (INR ₹)</label><input id="amount_inr" type="number" step="0.01" min="1" value="2500" /></div>
-          <div><label for="payment_ref">Payment Reference (Optional)</label><input id="payment_ref" placeholder="Auto or IN-DEMO-001" /></div>
+          <div><label for="payment_ref">Payment reference (optional)</label><input id="payment_ref" placeholder="Auto or IN-DEMO-001" /></div>
         </div>
 
-        <div class="btns">
-          <button class="btn-blue" onclick="createPayment(false, 'PENDING')">Create Payment (PENDING)</button>
-          <button class="btn-green" onclick="createPayment(true, 'SUCCESS')">Pay &amp; Confirm (SUCCESS)</button>
-          <button class="btn-cyan" onclick="loadRahulDemo()">Load Rahul Demo</button>
+        <div class="actions">
+          <button class="btn-primary" onclick="createPayment(false, 'PENDING')">Create payment (PENDING)</button>
+          <div class="action-row">
+            <button class="btn-secondary" onclick="createPayment(true, 'SUCCESS')">Pay &amp; confirm (SUCCESS)</button>
+            <button class="btn-link" onclick="loadRahulDemo()">Load Rahul demo</button>
+          </div>
         </div>
 
         <div id="out" class="out">Ready — create a PENDING payment, verify it in DBeaver, then wait ~10 s for Power BI to refresh.</div>
       </section>
 
       <section class="card">
-        <div class="table-head">
-          <div>
-            <h2>Live Payments</h2>
-            <p class="card-sub">Latest 8 transactions from <code>india.vw_payment_details</code> · auto-refreshes every 3 s</p>
-          </div>
-          <span class="live-badge"><i></i> Live</span>
+        <div class="card-title-row">
+          <h2 class="card-title">Live payments</h2>
+          <span class="refresh-note">Auto-refreshes every 3 s</span>
         </div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>Ref</th><th>Customer / Merchant</th><th>Method / State</th><th>Amount (₹)</th><th>Status</th><th>Update</th></tr>
+              <tr>
+                <th>Reference</th>
+                <th>Customer</th>
+                <th>Method / State</th>
+                <th class="num">Amount (₹)</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Update</th>
+              </tr>
             </thead>
             <tbody id="tb"></tbody>
           </table>
         </div>
       </section>
     </div>
-
-    <div class="foot">FinPay · Indian Digital Payment Monitoring &amp; Analytics — simulated transactions for DBMS &amp; BI demonstration</div>
   </div>
 
   <script>
@@ -314,7 +262,7 @@
       }
       let msg = JSON.stringify(data, null, 2);
       if (r.status === 409 && body.payment_ref === "IN-DEMO-001") {
-        msg += "\n\nIN-DEMO-001 already exists. Run database/dbeaver/03_FinPay_Classroom_Demo_Rahul.sql (or delete the row) to reset the demo, or change the Payment Reference.";
+        msg += "\n\nIN-DEMO-001 already exists. Run database/dbeaver/03_FinPay_Classroom_Demo_Rahul.sql (or delete the row) to reset the demo, or change the Payment reference.";
       }
       document.getElementById("out").textContent = msg;
       document.getElementById("payment_ref").value = "";
@@ -327,6 +275,14 @@
       });
       document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
       loadPayments();
+    }
+
+    function actionButton(label, onClick, extraClass) {
+      const b = document.createElement("button");
+      b.className = "act" + (extraClass ? " " + extraClass : "");
+      b.textContent = label;
+      b.addEventListener("click", onClick);
+      return b;
     }
 
     async function loadPayments() {
@@ -343,59 +299,75 @@
         return;
       }
       const k = d.kpis || {};
-      document.getElementById("k_cnt").textContent = k.total_transactions ?? "-";
-      document.getElementById("k_vol").textContent = k.total_volume_inr != null ? "₹" + Number(k.total_volume_inr).toLocaleString("en-IN") : "-";
-      document.getElementById("k_app").textContent = k.approval_rate_pct != null ? k.approval_rate_pct + "%" : "-";
-      document.getElementById("k_fail").textContent = k.failed_transactions ?? "-";
+      document.getElementById("k_cnt").textContent = k.total_transactions ?? "–";
+      document.getElementById("k_vol").textContent = k.total_volume_inr != null ? "₹" + Number(k.total_volume_inr).toLocaleString("en-IN") : "–";
+      document.getElementById("k_app").textContent = k.approval_rate_pct != null ? k.approval_rate_pct + "%" : "–";
+      document.getElementById("k_fail").textContent = k.failed_transactions ?? "–";
 
       const tb = document.getElementById("tb");
       tb.innerHTML = "";
       for (const p of (d.payments || [])) {
         const tr = document.createElement("tr");
-        const cell = (children) => {
+        const cell = (children, className) => {
           const td = document.createElement("td");
+          if (className) td.className = className;
           for (const child of children) td.append(child);
           tr.appendChild(td);
         };
-        const strong = document.createElement("strong");
-        strong.className = "ref";
-        strong.textContent = p.payment_ref;
-        cell([strong]);
-
-        const muted = (text) => {
+        const sub = (text) => {
           const span = document.createElement("span");
           span.className = "sub";
           span.textContent = text;
           return span;
         };
-        cell([p.customer_name, document.createElement("br"), muted(p.merchant_name)]);
-        cell([p.payment_method, document.createElement("br"), muted(p.region_state)]);
+
+        const ref = document.createElement("span");
+        ref.className = "ref";
+        ref.textContent = p.payment_ref;
+        cell([ref]);
+        cell([document.createTextNode(p.customer_name), document.createElement("br"), sub(p.merchant_name)]);
+        cell([document.createTextNode(p.payment_method), document.createElement("br"), sub(p.region_state)]);
+
         const amt = document.createElement("span");
         amt.className = "amt";
         amt.textContent = "₹" + Number(p.amount_inr).toLocaleString("en-IN");
-        cell([amt]);
+        cell([amt], "num");
 
-        const pill = document.createElement("span");
-        pill.className = "pill " + p.status;
-        pill.textContent = p.status;
-        cell([pill]);
+        const status = document.createElement("span");
+        status.className = "st " + p.status;
+        status.append(document.createElement("i"), document.createTextNode(
+          p.status.charAt(0) + p.status.slice(1).toLowerCase()
+        ));
+        cell([status]);
+
+        const when = document.createElement("span");
+        when.className = "when";
+        if (p.created_at) {
+          const dt = new Date(p.created_at);
+          when.textContent = isNaN(dt) ? String(p.created_at).slice(0, 16)
+            : dt.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        } else {
+          when.textContent = "—";
+        }
+        cell([when]);
 
         const actions = [];
-        if (p.status !== "SUCCESS" && p.status !== "SETTLED") {
-          const okBtn = document.createElement("button");
-          okBtn.className = "btn-green btn-sm";
-          okBtn.textContent = "Success";
-          okBtn.addEventListener("click", () => setStatus(p.payment_ref, "SUCCESS"));
-          actions.push(okBtn);
+        if (p.status === "PENDING") {
+          actions.push(actionButton("Approve", () => setStatus(p.payment_ref, "SUCCESS")));
+          actions.push(actionButton("Decline", () => setStatus(p.payment_ref, "FAILED"), "muted"));
+        } else if (p.status === "FAILED") {
+          actions.push(actionButton("Retry", () => setStatus(p.payment_ref, "SUCCESS")));
+        } else if (p.status === "SUCCESS") {
+          actions.push(actionButton("Settle", () => setStatus(p.payment_ref, "SETTLED")));
         }
-        if (p.status !== "FAILED") {
-          const failBtn = document.createElement("button");
-          failBtn.className = "btn-red btn-sm";
-          failBtn.textContent = "Fail";
-          failBtn.addEventListener("click", () => setStatus(p.payment_ref, "FAILED"));
-          actions.push(failBtn);
+        if (actions.length) {
+          cell(actions);
+        } else {
+          const none = document.createElement("span");
+          none.className = "none";
+          none.textContent = "—";
+          cell([none]);
         }
-        cell(actions);
 
         tb.appendChild(tr);
       }
